@@ -97,7 +97,7 @@ $$M_{\text{eff}} \;=\; \sum_{i=1}^{p} \frac{1}{\sum_{j=1}^{p} |R_{ij}|^{C}}$$
 
 **Gao\* and Galwey\* (as supplied).** Identical formulas to Gao and Galwey, evaluated on $\mu_k$ rather than $\lambda_k$. Only these two transfer cleanly: their formulas are scale-invariant in the eigenvalue spectrum, so they remain meaningful when the diagonal carries reliability rather than 1. Nyholt's $\mathrm{mean}(\lambda) = 1$, Li &amp; Ji's threshold of 1, and Chen's $|R_{ij}| \leq 1$ are all violated on the as-supplied matrix.
 
-Each row of the table shows a 6&times;6 input matrix (diagonal = reliability, off-diagonal = inter-item correlation) alongside `nFK` and the seven variants above. The five `meff` columns are computed on a copy with diag forced to 1; `nFK`, `gao*`, and `galwey*` consume the matrix as supplied. Rows that share an off-diagonal pattern but differ in diagonal reliability (e.g., #3 vs #6 vs #8, or #5 vs #7) collapse to identical values across the five `meff` columns, while `nFK`, `gao*`, and `galwey*` separate them.
+Each row of the table shows a 6&times;6 input matrix (diagonal = reliability, off-diagonal = inter-item correlation) alongside `nFK` and the seven variants above. The five `meff` columns are computed on a copy with diag forced to 1; `nFK`, `gao*`, and `galwey*` consume the matrix as supplied. Rows that share an off-diagonal pattern but differ in diagonal reliability (e.g., #3 vs #6 vs #11, or #5 vs #10) collapse to identical values across the five `meff` columns, while `nFK`, `gao*`, and `galwey*` separate them.
 
 ```{r references}
 varnames <- c("A", "B", "C", "D", "E", "F")
@@ -133,42 +133,30 @@ ref <- list(
   ),
   list(
     ex          = "#5",
-    diag        = 1.0, r = 0.2,
-    description = "Six perfectly reliable items at weak inter-correlation (r = 0.2). With diag = 1, every PC is exactly recoverable from items, so nFK = p = 6 regardless of off-diagonal magnitude. Inter-correlation is not a measurement-error discount &mdash; to register it as one, encode reliability or communality &lt; 1 on the diagonal (see #7 for the same off-diagonal structure with diag = 0.9).",
-    m           = mk(0.2)
-  ),
-  list(
-    ex          = "#6",
-    diag        = 1.0, r = 0.7,
-    description = "Same setup as #5 but at r = 0.7. Same principle: with diag = 1 (no measurement error), all six dimensions are exactly recoverable from the items, so nFK = 6 even at strong inter-item correlation. See #8 for the diag = 0.9 counterpart.",
-    m           = mk(0.7)
-  ),
-  list(
-    ex          = "#7",
     diag        = 0.9, r = 0.2,
-    description = "Same off-diagonal structure as #5 (r = 0.2) but at diag = 0.9 &mdash; items now have 10% measurement error. Unlike #5, this matrix discounts each PC for that error, and inter-correlation now reduces nFK below p. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.2)/(1 + 5&middot;0.2) = 0.95; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.2)/(1 &minus; 0.2) = 0.875 each; sum = 5.325.",
+    description = "Six items at weak inter-correlation (r = 0.2), each measured with reliability 0.9 &mdash; 10% measurement error. This matrix discounts each PC for that error, and inter-correlation now reduces nFK below p. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.2)/(1 + 5&middot;0.2) = 0.95; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.2)/(1 &minus; 0.2) = 0.875 each; sum = 5.325. (#10 has the same off-diagonals with diag = 1.)",
     m           = mk(0.2, dg = 0.9)
   ),
   list(
-    ex          = "#8",
+    ex          = "#6",
     diag        = 0.9, r = 0.7,
-    description = "Same off-diagonal structure as #6 (r = 0.7) but at diag = 0.9. Strong inter-correlation paired with imperfect reliability produces a more substantial discount than #7. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.7)/(1 + 5&middot;0.7) = 0.978; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.7)/(1 &minus; 0.7) = 0.667 each; sum = 4.311.",
+    description = "Same as #5 but at r = 0.7. Strong inter-correlation paired with imperfect reliability produces a more substantial discount than #5. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.7)/(1 + 5&middot;0.7) = 0.978; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.7)/(1 &minus; 0.7) = 0.667 each; sum = 4.311. (#11 has the same off-diagonals with diag = 1.)",
     m           = mk(0.7, dg = 0.9)
   ),
   list(
-    ex          = "#9",
+    ex          = "#7",
     diag        = NA_real_, r = NA_real_,
     description = "Two orthogonal three-item blocks, perfectly intercorrelated within (r = 1) and uncorrelated across. Per-block Spearman-Brown = (3&middot;1)/(1+2&middot;1) = 1; nFK = 2 &times; 1 = 2.",
     m           = { x <- matrix(0, 6, 6); x[1:3, 1:3] <- 1; x[4:6, 4:6] <- 1; x }
   ),
   list(
-    ex          = "#10",
+    ex          = "#8",
     diag        = NA_real_, r = NA_real_,
-    description = "Same block structure as #9 but scaled by 0.7. Per-block Spearman-Brown = (3&middot;0.7)/(1+2&middot;0.7) = 0.875; nFK = 2 &times; 0.875 = 1.75.",
+    description = "Same block structure as #7 but scaled by 0.7. Per-block Spearman-Brown = (3&middot;0.7)/(1+2&middot;0.7) = 0.875; nFK = 2 &times; 0.875 = 1.75.",
     m           = { x <- matrix(0, 6, 6); x[1:3, 1:3] <- 0.7; x[4:6, 4:6] <- 0.7; x }
   ),
   list(
-    ex          = "#11",
+    ex          = "#9",
     diag        = NA_real_, r = NA_real_,
     description = "Variable A is a perfect compound: A = 0.7&middot;B + 0.3&middot;C + 0.1&middot;D, with B, C, D, E, F mutually uncorrelated unit-variance variables (so &sigma;<sup>2</sup>(A) = 0.7<sup>2</sup> + 0.3<sup>2</sup> + 0.1<sup>2</sup> = 0.59). The correlation matrix is obtained from the covariance via <code>cov2cor()</code>. Rank 5 (A is determined by B, C, D); PC6 has zero loadings and contributes 0, while the other five PCs are perfectly recovered, giving nFK = 5.",
     m           = {
@@ -181,6 +169,24 @@ ref <- list(
                       nrow = 6, byrow = TRUE)
       cov2cor(cov_m)
     }
+  ),
+  list(
+    ex          = "#10",
+    diag        = 1.0, r = 0.2,
+    description = "Same off-diagonals as #5 (r = 0.2), but the items are perfectly reliable. With diag = 1, every PC is exactly recoverable from items, so nFK = p = 6 regardless of off-diagonal magnitude. Inter-correlation is not a measurement-error discount &mdash; to register it as one, encode reliability or communality &lt; 1 on the diagonal, as #5 does.",
+    m           = mk(0.2)
+  ),
+  list(
+    ex          = "#11",
+    diag        = 1.0, r = 0.7,
+    description = "Same as #10 but at r = 0.7 (the off-diagonals of #6). Same principle: with diag = 1 (no measurement error), all six dimensions are exactly recoverable from the items, so nFK = 6 even at strong inter-item correlation.",
+    m           = mk(0.7)
+  ),
+  list(
+    ex          = "#12",
+    diag        = 1.0, r = 0.99,
+    description = "#10 and #11 pushed to the extreme: six perfectly reliable items that all correlate 0.99. The five contrast components carry eigenvalues of only 0.01 each, but each is measured without error, so nFK = 6 still. Most comparison columns place this matrix at one to two dimensions. See <em>Near-collinear matrices</em> below.",
+    m           = mk(0.99)
   )
 )
 
@@ -291,11 +297,11 @@ htmltools::HTML(as.character(kbl))
 
 ## Per-component reliabilities
 
-`nFK()` returns more than the headline total. The full output includes `r2` &mdash; the per-component &omega;<sub>max</sub> vector that sums to `nFK` &mdash; alongside the `PCAloadings`. The vector is independently informative: it shows which dimensions are reliably measured and which are not. Case #11 above (variable A constructed as a perfect linear combination of B, C, D, so the matrix has rank 5) makes this explicit:
+`nFK()` returns more than the headline total. The full output includes `r2` &mdash; the per-component &omega;<sub>max</sub> vector that sums to `nFK` &mdash; alongside the `PCAloadings`. The vector is independently informative: it shows which dimensions are reliably measured and which are not. Case #9 above (variable A constructed as a perfect linear combination of B, C, D, so the matrix has rank 5) makes this explicit:
 
 ```{r r2_demo}
-res11 <- nFK(ref[[11]]$m)
-round(res11$r2, 3)
+res9 <- nFK(ref[[9]]$m)
+round(res9$r2, 3)
 ```
 
 The first five components hit `r2 = 1` (perfectly recoverable from the items), and PC6 contributes exactly 0 &mdash; the rank-5 matrix cannot support a sixth orthogonal factor. The total `nFK = 5` is the count of unit r&sup2; entries; rank deficiency surfaces directly in the per-component vector.
@@ -310,7 +316,7 @@ When items measuring a factor are **tau-equivalent** (uniform loadings, uniform 
 
 ```{r verify_alpha}
 verify <- data.frame(
-  case      = c("#3", "#4", "#9", "#10"),
+  case      = c("#3", "#4", "#7", "#8"),
   structure = c("1 factor, 6 items, all r = 0.7, diag = 0.7",
                 "6 orthogonal 1-item factors, each at reliability 0.7",
                 "2 blocks of 3 items, within-block r = 1, diag = 1",
@@ -335,55 +341,45 @@ knitr::kable(verify, format = "html", escape = FALSE,
 
 ### Why diag = 1 cases give nFK = *p*
 
-Cases #5 and #6 (r = 0.2 and r = 0.7, both with diag = 1) both yield `nFK = 6`, regardless of off-diagonal magnitude. Under the &omega;<sub>max</sub> reading, this is the *correct* answer: with diag = 1 every item is its own 1-item perfectly-reliable composite, so the matrix encodes "I have six perfectly-measured dimensions" &mdash; even if those dimensions correlate.
+Cases #10 and #11 (r = 0.2 and r = 0.7, both with diag = 1) both yield `nFK = 6`, regardless of off-diagonal magnitude. Under the &omega;<sub>max</sub> reading, this is the *correct* answer: with diag = 1 every item is its own 1-item perfectly-reliable composite, so the matrix encodes "I have six perfectly-measured dimensions" &mdash; even if those dimensions correlate.
 
-To register inter-item correlation as a *measurement-information* loss, the reduction must live on the diagonal. That is the role of nFK's diagonal input: it carries reliability (or communality), and the off-diagonals describe the structure of true-score associations among items. Setting r = 0.7 with diag = 1 (case #6) asks nFK to read "I have six perfectly-measured items that happen to correlate"; setting diag &lt; 1 (as in #3, #4, #7, #8, #10) shifts the matrix toward "each item recovers less than full true-score variance," and the formula responds accordingly. The contrast is clearest between #5 vs #7 and #6 vs #8: identical off-diagonal patterns at diag = 1 give nFK = 6, while at diag = 0.9 the same matrices give 5.325 and 4.311 respectively. Cases #5 and #6 thus serve as demonstrations of the principle &mdash; not failures of the formula.
+To register inter-item correlation as a *measurement-information* loss, the reduction must live on the diagonal. That is the role of nFK's diagonal input: it carries reliability (or communality), and the off-diagonals describe the structure of true-score associations among items. Setting r = 0.7 with diag = 1 (case #11) asks nFK to read "I have six perfectly-measured items that happen to correlate"; setting diag &lt; 1 (as in #3, #4, #5, #6, #8) shifts the matrix toward "each item recovers less than full true-score variance," and the formula responds accordingly. The contrast is clearest between #10 vs #5 and #11 vs #6: identical off-diagonal patterns at diag = 1 give nFK = 6, while at diag = 0.9 the same matrices give 5.325 and 4.311 respectively. Cases #10 and #11 thus serve as demonstrations of the principle &mdash; not failures of the formula.
 
 ## Near-collinear matrices: why r = .99 with diag = 1 still gives nFK = *p*
 
-Case #6 shows that `nFK = p` at r = 0.7 when the diagonal is 1. The same holds at the extreme. Take four variables that all correlate .99, with 1s on the diagonal. Read the matrix as fully disattenuated: the .99s are true-score correlations, and there is no measurement error left. Many readers expect such a matrix to measure "something close to one factor." `nFK` returns 4.
+Case #12 takes this principle to the extreme. Its six items all correlate .99, with 1s on the diagonal. Read the matrix as fully disattenuated: the .99s are true-score correlations, and there is no measurement error left. Many readers expect such a matrix to measure "something close to one factor." `nFK` returns 6.
 
 ```{r nc_basic}
-R4 <- matrix(0.99, 4, 4); diag(R4) <- 1
-dimnames(R4) <- list(varnames[1:4], varnames[1:4])
-res_R4 <- nFK(R4)
-
-nc_cmp <- data.frame(
-  statistic = c("nFK", "nyholt", "liji", "gao", "galwey", "chen"),
-  value     = c(res_R4$nFK, unname(meff_raw(R4)[c("nyholt", "liji", "gao", "galwey", "chen")]))
-)
-nc_cmp$value <- sprintf("%.3f", nc_cmp$value)
-rownames(nc_cmp) <- NULL
-
-R4
-cat("\nEigenvalues:", sprintf("%.2f", eigen(R4, symmetric = TRUE)$values), "\n")
-cat("Per-component r2:", sprintf("%.3f", res_R4$r2), "\n\n")
-knitr::kable(nc_cmp, col.names = c("Statistic", "Value"), align = c("l", "r"),
-             caption = "The 4 x 4 matrix with r = .99 and diag = 1.")
+R6 <- ref[[12]]$m
+dimnames(R6) <- list(varnames, varnames)
+cat("Eigenvalues:", sprintf("%.2f", eigen(R6, symmetric = TRUE)$values), "\n")
+cat("Per-component r2:", sprintf("%.3f", nFK(R6)$r2), "\n")
 ```
 
-The eigenvalues are 3.97, then .01 three times. Every one is positive, so the matrix has rank 4. The three small components are contrasts among the items (for example, A &minus; B), and each is measured without error, so its &omega;<sub>max</sub> is 1. The same point appears when one variable is regressed on the others. Predicting A from B, C and D gives R&sup2; = `r sprintf("%.4f", 1 - 1 / solve(R4)[1, 1])`, which leaves about 1.3% of A's variance unexplained. Because the diagonal is a true 1, none of that residual is error, and its reliability is (&rho;<sub>AA</sub> &minus; R&sup2;)/(1 &minus; R&sup2;) = 1.
+The eigenvalues are 5.95, then .01 five times. Every one is positive, so the matrix has full rank. The five small components are contrasts among the items (for example, A &minus; B), and each is measured without error, so its &omega;<sub>max</sub> is 1. The same point appears when one item is regressed on the others. Predicting A from B&ndash;F gives R&sup2; = `r sprintf("%.4f", 1 - 1 / solve(R6)[1, 1])`, which leaves about `r sprintf("%.1f", 100 / solve(R6)[1, 1])`% of A's variance unexplained. Because the diagonal is a true 1, none of that residual is error, and its reliability is (&rho;<sub>AA</sub> &minus; R&sup2;)/(1 &minus; R&sup2;) = 1.
 
-The comparison statistics in the table answer a different question. They describe how evenly variance is spread across dimensions, and by that standard this matrix has between one and two dimensions. `nFK` counts how many dimensions the items measure reliably, however small those dimensions are. Both readings are legitimate. The disagreement is over the estimand, not the arithmetic. The same split runs through the measurement literature. The classical reliability of difference scores depends on the component reliabilities as well as their correlation, so a difference between two highly correlated but perfectly reliable scores is itself perfectly reliable (Rogosa & Willett, 1983). Rönkkö and Cho (2022) define discriminant validity through the correlation after measurement error is removed, under which any value below 1 means the measures are not identical. Work on construct redundancy, by contrast, treats a construct-level correlation of about .90 as evidence that two constructs are empirically indistinguishable (Le, Schmidt, Harter, & Lauver, 2010).
+The comparison columns for case #12 answer a different question. They describe how evenly variance is spread across dimensions, and by that standard most of them put this matrix at one to two dimensions. (Gao's count of 4 is an artifact of its 99.5% cutoff, which falls among the five tied eigenvalues of .01.) `nFK` counts how many dimensions the items measure reliably, however small those dimensions are. Both readings are legitimate. The disagreement is over the estimand, not the arithmetic. The same split runs through the measurement literature. The classical reliability of difference scores depends on the component reliabilities as well as their correlation, so a difference between two highly correlated but perfectly reliable scores is itself perfectly reliable (Rogosa & Willett, 1983). Rönkkö and Cho (2022) define discriminant validity through the correlation after measurement error is removed, under which any value below 1 means the measures are not identical. Work on construct redundancy, by contrast, treats a construct-level correlation of about .90 as evidence that two constructs are empirically indistinguishable (Le, Schmidt, Harter, & Lauver, 2010).
 
 ### The answer turns on the last fraction of reliability
 
-Lower the diagonal from 1 to 0.995 and the three small dimensions are each recovered at only half their reliability:
+Lower case #12's diagonal from 1 to 0.995 and the five small dimensions are each recovered at only half their reliability:
 
 ```{r nc_995}
-R4b <- R4; diag(R4b) <- 0.995
-res_R4b <- nFK(R4b)
-cat("Per-component r2:", sprintf("%.3f", res_R4b$r2), "\n")
-cat("nFK:", sprintf("%.3f", res_R4b$nFK), "\n")
+R6b <- R6; diag(R6b) <- 0.995
+res_R6b <- nFK(R6b)
+cat("Per-component r2:", sprintf("%.3f", res_R6b$r2), "\n")
+cat("nFK:", sprintf("%.3f", res_R6b$nFK), "\n")
 ```
 
-Each contrast follows the closed form from cases #7 and #8: (d &minus; r)/(1 &minus; r) = (0.995 &minus; 0.99)/(1 &minus; 0.99) = 0.5. At d = 0.99 the contrasts drop to zero and `nFK` falls to about 1. Whether this matrix measures four factors or one depends entirely on whether the reliability above .99 is real. The dotted d = 0.99 curve in the sweep plot below shows the same thing across r.
+Each contrast follows the closed form from cases #5 and #6: (d &minus; r)/(1 &minus; r) = (0.995 &minus; 0.99)/(1 &minus; 0.99) = 0.5. At d = 0.99 the contrasts drop to zero and `nFK` falls to about 1. Whether this matrix measures six factors or one depends entirely on whether the reliability above .99 is real. The sweep plot below shows the same thing across r: case #12 sits at the end of the d = 1.0 curve on the *p* = 6 panel, and the dotted d = 0.99 curve falls to 1 just beside it.
 
 ### Can dimensions this small matter?
 
-They can carry all of an outcome's signal. The chunk below builds a new variable from the 4 &times; 4 matrix in two uncorrelated pieces. The first is the standardized unit-weighted sum of the items, which carries the large shared dimension. The second is a standardized contrast `cc` whose weights sum to zero, which lives entirely in the small dimensions. `p` is the share of the new variable's variance that comes from the shared piece. The two pieces are uncorrelated because the covariance of the sum with a zero-sum contrast is 0.01 &times; &Sigma;`cc` = 0, so the new variable has unit variance for any `p`. Because it is an exact linear combination of the items, the items predict it perfectly (R&sup2; = 1).
+They can carry all of an outcome's signal. To keep the weights readable, the rest of this section uses four of case #12's items, A&ndash;D. Their 4 &times; 4 matrix `R4` has eigenvalues of 3.97 and then .01 three times. The chunk below builds a new variable from `R4` in two uncorrelated pieces. The first is the standardized unit-weighted sum of the items, which carries the large shared dimension. The second is a standardized contrast `cc` whose weights sum to zero, which lives entirely in the small dimensions. `p` is the share of the new variable's variance that comes from the shared piece. The two pieces are uncorrelated because the covariance of the sum with a zero-sum contrast is 0.01 &times; &Sigma;`cc` = 0, so the new variable has unit variance for any `p`. Because it is an exact linear combination of the items, the items predict it perfectly (R&sup2; = 1).
 
 ```{r nc_helper, echo=TRUE}
+R4 <- R6[1:4, 1:4]                            # four items from case #12
+
 residual_composite <- function(R, p, cc) {
   g <- rep(1, nrow(R)) / sqrt(sum(R))         # standardized unit-weighted sum
   d <- cc / sqrt(drop(t(cc) %*% R %*% cc))    # standardized zero-sum contrast
@@ -532,11 +528,11 @@ cat("Per-component r2 (unrotated):\n"); print(round(res_none$r2, 3))
 cat("\nPer-component r2 (varimax):\n");   print(round(res_vmax$r2, 3))
 ```
 
-The unrotated decomposition follows the closed forms from cases #7&ndash;#8 applied within each cluster: each cluster's leading composite carries r&sup2; = (d + (k&minus;1)r)/(1 + (k&minus;1)r) = 2.3/2.4 = 0.958, and each within-cluster contrast carries (d&minus;r)/(1&minus;r) = 0.667. Varimax (with Kaiser normalization) shifts a small amount of loading mass between cluster and noise components, so the cluster components drop slightly and two of the contrast components rise &mdash; but the totals match exactly.
+The unrotated decomposition follows the closed forms from cases #5&ndash;#6 applied within each cluster: each cluster's leading composite carries r&sup2; = (d + (k&minus;1)r)/(1 + (k&minus;1)r) = 2.3/2.4 = 0.958, and each within-cluster contrast carries (d&minus;r)/(1&minus;r) = 0.667. Varimax (with Kaiser normalization) shifts a small amount of loading mass between cluster and noise components, so the cluster components drop slightly and two of the contrast components rise &mdash; but the totals match exactly.
 
 ## Uniform-correlation sweeps
 
-For a *p* &times; *p* matrix with constant diagonal *d* and constant off-diagonal *r*, the curves below trace nFK as *r* varies. One curve per reliability level *d* &isin; {0.1, 0.2, &hellip;, 1.0}; for each curve, *r* runs from 0 to *d* (beyond *r* = *d* the matrix is no longer positive semi-definite). A dotted curve at *d* = 0.99 (off the 0.1 grid) is included as a contrast point: with diag = 1.0, nFK stays at *p* for all *r*, but a 1% nudge below perfect reliability lets the statistic descend smoothly toward 1 as *r* &rarr; 0.99. Each panel uses its own y-axis so the curve shape is visible at every scale. Reference cases from the table above are annotated on the *p* = 6 panel.
+For a *p* &times; *p* matrix with constant diagonal *d* and constant off-diagonal *r*, the curves below trace nFK as *r* varies. One curve per reliability level *d* &isin; {0.1, 0.2, &hellip;, 1.0}; for each curve, *r* runs from 0 to *d* (beyond *r* = *d* the matrix is no longer positive semi-definite). A dotted curve at *d* = 0.99 (off the 0.1 grid) is included as a contrast point: with diag = 1.0, nFK stays at *p* for all *r*, but a 1% nudge below perfect reliability lets the statistic descend smoothly toward 1 as *r* &rarr; 0.99. Each panel uses its own y-axis so the curve shape is visible at every scale. Reference cases from the table above are annotated on the *p* = 6 panel (the block and compound cases #7&ndash;#9 are not uniform, so they have no point). Case #12, at *r* = 0.99 on the diag = 1.0 curve, marks the near-collinear extreme: it still sits at nFK = 6, directly above where the dotted curve ends near 1.
 
 ```{r sweep, fig.width=9, fig.height=6.5}
 sweep_uniform <- function(p, dg, rs) {
