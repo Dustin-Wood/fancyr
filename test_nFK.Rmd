@@ -339,6 +339,177 @@ Cases #5 and #6 (r = 0.2 and r = 0.7, both with diag = 1) both yield `nFK = 6`, 
 
 To register inter-item correlation as a *measurement-information* loss, the reduction must live on the diagonal. That is the role of nFK's diagonal input: it carries reliability (or communality), and the off-diagonals describe the structure of true-score associations among items. Setting r = 0.7 with diag = 1 (case #6) asks nFK to read "I have six perfectly-measured items that happen to correlate"; setting diag &lt; 1 (as in #3, #4, #7, #8, #10) shifts the matrix toward "each item recovers less than full true-score variance," and the formula responds accordingly. The contrast is clearest between #5 vs #7 and #6 vs #8: identical off-diagonal patterns at diag = 1 give nFK = 6, while at diag = 0.9 the same matrices give 5.325 and 4.311 respectively. Cases #5 and #6 thus serve as demonstrations of the principle &mdash; not failures of the formula.
 
+## Near-collinear matrices: why r = .99 with diag = 1 still gives nFK = *p*
+
+Case #6 shows that `nFK = p` at r = 0.7 when the diagonal is 1. The same holds at the extreme. Take four variables that all correlate .99, with 1s on the diagonal. Read the matrix as fully disattenuated: the .99s are true-score correlations, and there is no measurement error left. Many readers expect such a matrix to measure "something close to one factor." `nFK` returns 4.
+
+```{r nc_basic}
+R4 <- matrix(0.99, 4, 4); diag(R4) <- 1
+dimnames(R4) <- list(varnames[1:4], varnames[1:4])
+res_R4 <- nFK(R4)
+
+nc_cmp <- data.frame(
+  statistic = c("nFK", "nyholt", "liji", "gao", "galwey", "chen"),
+  value     = c(res_R4$nFK, unname(meff_raw(R4)[c("nyholt", "liji", "gao", "galwey", "chen")]))
+)
+nc_cmp$value <- sprintf("%.3f", nc_cmp$value)
+rownames(nc_cmp) <- NULL
+
+R4
+cat("\nEigenvalues:", sprintf("%.2f", eigen(R4, symmetric = TRUE)$values), "\n")
+cat("Per-component r2:", sprintf("%.3f", res_R4$r2), "\n\n")
+knitr::kable(nc_cmp, col.names = c("Statistic", "Value"), align = c("l", "r"),
+             caption = "The 4 x 4 matrix with r = .99 and diag = 1.")
+```
+
+The eigenvalues are 3.97, then .01 three times. Every one is positive, so the matrix has rank 4. The three small components are contrasts among the items (for example, A &minus; B), and each is measured without error, so its &omega;<sub>max</sub> is 1. The same point appears when one variable is regressed on the others. Predicting A from B, C and D gives R&sup2; = `r sprintf("%.4f", 1 - 1 / solve(R4)[1, 1])`, which leaves about 1.3% of A's variance unexplained. Because the diagonal is a true 1, none of that residual is error, and its reliability is (&rho;<sub>AA</sub> &minus; R&sup2;)/(1 &minus; R&sup2;) = 1.
+
+The comparison statistics in the table answer a different question. They describe how evenly variance is spread across dimensions, and by that standard this matrix has between one and two dimensions. `nFK` counts how many dimensions the items measure reliably, however small those dimensions are. Both readings are legitimate. The disagreement is over the estimand, not the arithmetic. The same split runs through the measurement literature. The classical reliability of difference scores depends on the component reliabilities as well as their correlation, so a difference between two highly correlated but perfectly reliable scores is itself perfectly reliable (Rogosa & Willett, 1983). Rönkkö and Cho (2022) define discriminant validity through the correlation after measurement error is removed, under which any value below 1 means the measures are not identical. Work on construct redundancy, by contrast, treats a construct-level correlation of about .90 as evidence that two constructs are empirically indistinguishable (Le, Schmidt, Harter, & Lauver, 2010).
+
+### The answer turns on the last fraction of reliability
+
+Lower the diagonal from 1 to 0.995 and the three small dimensions are each recovered at only half their reliability:
+
+```{r nc_995}
+R4b <- R4; diag(R4b) <- 0.995
+res_R4b <- nFK(R4b)
+cat("Per-component r2:", sprintf("%.3f", res_R4b$r2), "\n")
+cat("nFK:", sprintf("%.3f", res_R4b$nFK), "\n")
+```
+
+Each contrast follows the closed form from cases #7 and #8: (d &minus; r)/(1 &minus; r) = (0.995 &minus; 0.99)/(1 &minus; 0.99) = 0.5. At d = 0.99 the contrasts drop to zero and `nFK` falls to about 1. Whether this matrix measures four factors or one depends entirely on whether the reliability above .99 is real. The dotted d = 0.99 curve in the sweep plot below shows the same thing across r.
+
+### Can dimensions this small matter?
+
+They can carry all of an outcome's signal. The chunk below builds a new variable from the 4 &times; 4 matrix in two uncorrelated pieces. The first is the standardized unit-weighted sum of the items, which carries the large shared dimension. The second is a standardized contrast `cc` whose weights sum to zero, which lives entirely in the small dimensions. `p` is the share of the new variable's variance that comes from the shared piece. The two pieces are uncorrelated because the covariance of the sum with a zero-sum contrast is 0.01 &times; &Sigma;`cc` = 0, so the new variable has unit variance for any `p`. Because it is an exact linear combination of the items, the items predict it perfectly (R&sup2; = 1).
+
+```{r nc_helper, echo=TRUE}
+residual_composite <- function(R, p, cc) {
+  g <- rep(1, nrow(R)) / sqrt(sum(R))         # standardized unit-weighted sum
+  d <- cc / sqrt(drop(t(cc) %*% R %*% cc))    # standardized zero-sum contrast
+  w <- sqrt(p) * g + sqrt(1 - p) * d          # regression weights on the items
+  r <- drop(R %*% w)                          # correlations with the items
+  list(w = w, r = r, R2 = sum(r * w))
+}
+
+settings <- list(
+  E = list(p = 0.25,   cc = c( 3, -1, -1, -1)),
+  F = list(p = 0.0075, cc = c(-3,  1,  1,  1)),
+  G = list(p = 0,      cc = c( 1,  1, -1, -1)),
+  H = list(p = 0,      cc = c( 1, -1,  1, -1))
+)
+comps <- lapply(settings, function(s) residual_composite(R4, s$p, s$cc))
+```
+
+```{r nc_table}
+nc_tab <- do.call(rbind, lapply(names(comps), function(nm) {
+  s <- settings[[nm]]; cmp <- comps[[nm]]
+  data.frame(
+    Composite      = nm,
+    p              = format(s$p),
+    cc             = paste0("(", paste(s$cc, collapse = ", "), ")"),
+    `r with A..D`  = paste(sprintf("%.3f", cmp$r), collapse = ", "),
+    `Weights on A..D` = paste(sprintf("%.2f", cmp$w), collapse = ", "),
+    `R2`           = sprintf("%.3f", cmp$R2),
+    check.names = FALSE, stringsAsFactors = FALSE
+  )
+}))
+knitr::kable(nc_tab, align = c("l", "r", "l", "l", "l", "r"),
+             caption = "Four composites that A-D predict perfectly.")
+```
+
+Each composite is predicted perfectly, yet none correlates strongly with any single item:
+
+- **E** correlates about .5 with each item. Because the items are nearly redundant, one would expect R&sup2; near .3. It is 1, because three quarters of E comes from a contrast that the large weights recover.
+- **F** correlates exactly 0 with A and .115 with B, C and D. A gets the largest weight, and it is negative. A acts as a classic suppressor (Horst, 1941): it predicts nothing alone but removes the shared component from the other items.
+- **G** never correlates above |.05| with any item. That is the floor. For any variable that A&ndash;D predict perfectly, the vector of its correlations with the items has length at least &radic;&lambda;<sub>min</sub> = .1, and spreading that length evenly over four items gives .1/&radic;4 = .05.
+- **H** sits on the same floor, with the signs of its correlations alternating (.05, &minus;.05, .05, &minus;.05). Its contrast (1, &minus;1, 1, &minus;1) is orthogonal to G's (1, 1, &minus;1, &minus;1), so G and H, two outcomes that A&ndash;D both predict perfectly, are uncorrelated with each other (see below).
+
+The .99s also limit how different a composite's correlations with two items can be. Two items that correlate .99 must have correlations with any third variable that differ by at most &radic;(2 &times; .01) &asymp; .14. That is why "unexpectedly low" here means low with every item, or far lower than R&sup2; = 1 would suggest, not low with one item and high with another.
+
+Adding the composites to the matrix gives an 8 &times; 8 matrix of rank 4:
+
+```{r nc_big}
+W8 <- cbind(diag(4), sapply(comps, `[[`, "w"))
+M8 <- t(W8) %*% R4 %*% W8
+dimnames(M8) <- list(c(varnames[1:4], names(comps)), c(varnames[1:4], names(comps)))
+res_M8 <- nFK(M8)
+
+round(M8, 4)
+cat("\nEigenvalues:", sprintf("%.2f", eigen(M8, symmetric = TRUE)$values), "\n")
+cat("nFK:", sprintf("%.3f", res_M8$nFK), "\n")
+```
+
+Two features stand out. First, the composites correlate strongly with one another even though they barely correlate with the items: E and F correlate `r sprintf("%.2f", M8["E", "F"])`. The correlations among the composites mostly reflect the angles between their contrasts. Because each contrast is uncorrelated with the sum, two composites correlate &radic;(*p*<sub>1</sub>*p*<sub>2</sub>) + &radic;((1 &minus; *p*<sub>1</sub>)(1 &minus; *p*<sub>2</sub>)) &times; cos &theta;, where &theta; is the angle between their contrast vectors. E's and F's contrasts point in opposite directions (cos &theta; = &minus;1), so their correlation is close to &minus;1. G's and H's contrasts are orthogonal (cos &theta; = 0) and neither composite has any shared piece (*p* = 0), so they correlate `r sprintf("%.2f", abs(M8["G", "H"]))`, even though each is perfectly predicted by the same four items.
+
+Second, the three dimensions that had eigenvalues of .01 in the 4 &times; 4 matrix now have eigenvalues of `r sprintf("%.2f", eigen(M8, symmetric = TRUE)$values[2])`, `r sprintf("%.2f", eigen(M8, symmetric = TRUE)$values[3])` and `r sprintf("%.2f", eigen(M8, symmetric = TRUE)$values[4])`. H is what lifts the third. E's and F's contrasts lie on the same axis, so E, F and G between them load on only two of the three small dimensions, and H's contrast lies outside that plane. The dimensions themselves did not change, and `nFK` is still 4, the rank. What changed is which variables were measured. An eigenvalue of .01 says how much variance a dimension carries among the variables that happen to be in the set, not how much that dimension matters.
+
+### An applied illustration: the over-claiming technique
+
+The F pattern describes a real measurement design. In the over-claiming technique (Paulhus, Harms, Bruce, & Lysy, 2003), respondents rate how familiar they are with a list of terms, some real and some nonexistent foils.
+
+- **A** corresponds to claimed familiarity with the foils. It reflects self-enhancement and response style, and it cannot reflect knowledge, because the terms do not exist.
+- **B, C, D** correspond to claimed familiarity with real terms in three domains. Each mixes the same self-enhancement with actual knowledge, plus some domain-specific knowledge.
+- **F** corresponds to actual knowledge.
+
+Claims about real and fake terms correlate highly, because a person's general tendency to claim drives both. Foil claims cannot track knowledge of terms that do not exist, so they should be roughly unrelated to it. Real-term claims alone track knowledge only modestly. The accuracy index, real claims minus foil claims, recovers knowledge, and it is the F composite in miniature. The numbers above are stylized; they illustrate the structure, not estimates from over-claiming data.
+
+The broader lesson is a design principle. If a valuable signal may be buried under a dominant shared component, deliberately measure something that carries the shared component and cannot carry the signal (foils, anchoring vignettes, ratings of a fixed reference target). That measure will look useless in a table of validity coefficients, and it is what makes the residual recoverable.
+
+### Measurement implications
+
+**Ordinary reliability is not enough.** The residual dimensions hold about 1% of each item's variance, so ordinary measurement error swamps them. The table applies F's true-score weights to items measured with reliability &rho;. "Aggregation" is the factor by which the number of parallel measurements (raters, items or occasions) must grow before observed R&sup2; reaches .80.
+
+```{r nc_reliability}
+wF <- comps$F$w
+agg_row <- function(rxx, target = 0.80) {
+  Tm  <- rxx * R4                                 # true-score covariance of observed items
+  cv  <- sqrt(rxx) * drop(R4 %*% wF)              # covariance of observed items with F
+  obs <- function(m) Tm + diag(1 - rxx, 4) / m    # observed matrix after m-fold aggregation
+  r2  <- function(m) sum(cv * solve(obs(m), cv))
+  m   <- 1; while (r2(m) < target && m < 1000) m <- m + 1
+  data.frame(
+    rho     = sprintf("%.2f", rxx),
+    relw    = sprintf("%.3f", drop(t(wF) %*% Tm %*% wF) / drop(t(wF) %*% obs(1) %*% wF)),
+    maxR2   = sprintf("%.3f", r2(1)),
+    agg     = paste0(m, "x")
+  )
+}
+knitr::kable(
+  do.call(rbind, lapply(c(0.95, 0.90, 0.80), agg_row)),
+  col.names = c("Reliability of each item", "Reliability of F's weighted composite",
+                "Maximum observed R2 for F", "Aggregation needed for R2 >= .80"),
+  align = c("r", "r", "r", "r")
+)
+```
+
+A signal can be fully present in the true scores and still show up as R&sup2; below .10 in a typical study.
+
+**Precision matters.** The signal sits in .01-sized residuals, so the third and fourth decimals carry it. Rounding F's correlations to two decimals (.115 becomes .12) turns R&sup2; = 1 into R&sup2; = `r sprintf("%.2f", { rr <- round(comps$F$r, 2); sum(rr * solve(R4, rr)) })`, which means the rounded matrix is no longer a valid correlation matrix. Rounding E's correlations happens to land at `r sprintf("%.3f", { rr <- round(comps$E$r, 2); sum(rr * solve(R4, rr)) })`. Either way, rounding moves the result by an arbitrary amount. A published table rounded to two decimals would hide or distort this structure. Rank-deficient matrices passed to `nFK()` should also be supplied at full precision. Rounding leaves eigenvalues of order 10<sup>&minus;8</sup> where there should be zeros; for M8 rounded to six decimals, `nFK()` returns `r sprintf("%.2f", nFK(round(M8, 6))$nFK)` against a rank of 4.
+
+**Large weights are fragile.** Weights of &plusmn;8 amplify any error in the correlations. Estimating them needs large samples, cross-validation or shrinkage, and replication of the contrast pattern itself, not just of R&sup2;.
+
+**Disattenuation is the weak point.** Correlations near .99 are estimated precisely (SE &asymp; (1 &minus; r&sup2;)/&radic;N). The reliability estimates on the diagonal are what can go wrong. If they are too low, or if errors are correlated (for example, the same rater supplies every item), the residual dimensions can be artifacts. Using different raters or occasions for different indicators helps.
+
+**Naming a residual is a validity claim.** A contrast such as "real-term claims minus foil claims" is not the same construct as either component. Residualized variables need their own validation (Lynam, Hoyle, & Newman, 2006).
+
+**Bivariate screening discards this signal.** Screening predictors by their correlations with the outcome, or treating a disattenuated correlation above about .85&ndash;.90 as redundancy, would remove exactly the variables that make perfect prediction possible here.
+
+### References for this section
+
+Horst, P. (1941). The role of predictor variables which are independent of the criterion. *Social Science Research Council Bulletin, 48*, 431&ndash;436.
+
+Le, H., Schmidt, F. L., Harter, J. K., & Lauver, K. J. (2010). The problem of empirical redundancy of constructs in organizational research: An empirical investigation. *Organizational Behavior and Human Decision Processes, 112*(2), 112&ndash;125.
+
+Lynam, D. R., Hoyle, R. H., & Newman, J. P. (2006). The perils of partialling: Cautionary tales from aggression and psychopathy. *Assessment, 13*(3), 328&ndash;341.
+
+Paulhus, D. L., Harms, P. D., Bruce, M. N., & Lysy, D. C. (2003). The over-claiming technique: Measuring self-enhancement independent of ability. *Journal of Personality and Social Psychology, 84*(4), 890&ndash;904. https://doi.org/10.1037/0022-3514.84.4.890
+
+Rogosa, D., & Willett, J. B. (1983). Demonstrating the reliability of the difference score in the measurement of change. *Journal of Educational Measurement, 20*(4), 335&ndash;343.
+
+Rönkkö, M., & Cho, E. (2022). An updated guideline for assessing discriminant validity. *Organizational Research Methods, 25*(1), 6&ndash;14. https://doi.org/10.1177/1094428120968614
+
+
 ## Rotation: total invariance, per-component redistribution
 
 `nFK()` accepts `rotate = "none"` (default) or `rotate = "varimax"`, applied to the principal-component loadings before `r2` is computed. Total `nFK` is invariant under orthogonal rotation &mdash; the same dimensional content is being re-expressed, not changed &mdash; but the per-component `r2` values redistribute. When the question is "what is the reliability of each rotated factor?" rather than "what is the dimensionality of the set?", the rotated `r2` vector is the primary output.
