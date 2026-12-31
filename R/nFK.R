@@ -120,7 +120,10 @@
 #'     can be somewhat higher, and the limit for a single outcome can be clearly
 #'     lower.
 #'   \item \emph{It is an estimate.} \code{nFK} tends to be too high when there
-#'     are many items and few people, and so does \eqn{R^2} in small samples.
+#'     are many items, few people, and little agreement. A warning sign is
+#'     agreement (the diagonal) that is small compared with its standard error,
+#'     which \code{\link{betweenR}} reports. Items that nobody agrees on still
+#'     give an \code{nFK} above zero. \eqn{R^2} also runs high in small samples.
 #' }
 #'
 #' @section What nFK adds up:
