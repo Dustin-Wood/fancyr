@@ -35,7 +35,9 @@ table.nfk-ref th:nth-child(3) { color: #2a4d8f; }
 
 `nFK` is the sum of per-component **&omega;<sub>max</sub>** values (Bentler 1968; Lord 1958): for each principal component of the input matrix, &omega;<sub>max</sub> is the maximum reliability achievable by the optimal linear composite of items measuring that component. Reading the totals below, each `nFK` value is "how many factors' worth of reliable measurement the item set provides," with each factor weighted by how well items recover it.
 
-**Reliability, expected scores and the measurement interval.** Throughout, reliability means a retest correlation over a stated measurement interval *m*: r<sub>xx</sub>[m] is the correlation of item x with another administration of x, separated by m. The interval can be a span of time or a number of intervening items. A person's *expected score* on x over m is the part of their answers that persists across that interval. Influences that do not persist over m (the moment, the setting, the particular occasion) still shape each answer systematically; they are simply not part of the expected score over m. As m lengthens, more of these influences can change, so r<sub>xx</sub>[m] falls, and the expected score is defined only relative to m. Inter-item correlations have an interval too: r<sub>xy</sub>[m] is the correlation of x with a different item y, answered m apart. Dividing it by &radic;(r<sub>xx</sub>[m] r<sub>yy</sub>[m]) gives the *retest-adjusted* correlation, the correlation between the two items' expected scores over m (Wood, Lowman, Armstrong, &amp; Harms, 2023). As the section *What the diagonal means* shows, nFK is informative only when the diagonal and the off-diagonals of its input come from the same interval.
+**The ceiling.** The statistic rests on one comparison. The diagonal of the input holds each item's *observed* agreement with another administration of itself: across occasions, or across different raters of the same person. The most that agreement could be is 1. `nFK` compares the matrix as observed with the same matrix with every item at that ceiling, and reports how many dimensions' worth of the ceiling is reached. For p items (none an exact combination of the others) the ceiling is p dimensions, so nFK / p is the share of the maximum possible.
+
+**Reliability, expected scores and the measurement interval.** Throughout, reliability means a retest correlation over a stated measurement interval *m*: r<sub>xx</sub>[m] is the correlation of item x with another administration of x, separated by m. The interval can be a span of time or a number of intervening items. It can also be a change of rater: when different people rate the same target, r<sub>xx</sub> is the agreement between two raters (the ICC), and what persists is the target's reputation. A person's *expected score* on x over m is the part of their answers that persists across that interval. Influences that do not persist over m (the moment, the setting, the particular occasion) still shape each answer systematically; they are simply not part of the expected score over m. As m lengthens, more of these influences can change, so r<sub>xx</sub>[m] falls, and the expected score is defined only relative to m. Inter-item correlations have an interval too: r<sub>xy</sub>[m] is the correlation of x with a different item y, answered m apart. Dividing it by &radic;(r<sub>xx</sub>[m] r<sub>yy</sub>[m]) gives the *retest-adjusted* correlation, the correlation between the two items' expected scores over m (Wood, Lowman, Armstrong, &amp; Harms, 2023). As the section *What the diagonal means* shows, nFK is informative only when the diagonal and the off-diagonals of its input come from the same interval.
 
 ## How nFK is computed
 
@@ -51,7 +53,7 @@ Column $L_{\cdot k}$ is the loading of items on the $k$-th principal component. 
 
 $$B \;=\; \begin{bmatrix} R & L \\ L' & \mathbf{0} \end{bmatrix}, \qquad \mathrm{diag}(B) \,:=\, 1.$$
 
-The diagonal swap standardizes items (top-left block) and components (bottom-right block) to unit variance; the reliability information that previously lived on the diagonal of $R$ is preserved in $L$, since the eigenvalues of $R$ shrink with the diagonal.
+The observed diagonal is not discarded. It was used in step 1: the loadings $L$ come from $R$ as supplied, and they shrink as its diagonal does. The 1s placed here are the *ceiling* that the loadings are compared with, the most agreement any item could show. They are specified, not estimated, and are the same for every item and data set.
 
 **3. Smooth to the nearest correlation matrix.** $B$ is rank-deficient by construction (components are exact linear combinations of items), so apply Higham's (2002) algorithm to project to the nearest valid correlation matrix:
 
@@ -69,7 +71,7 @@ This is the squared multiple correlation between items and component $k$, which 
 
 $$\mathrm{nFK} \;=\; \sum_{k=1}^{p} R^{2}_{k} \;=\; \sum_{k=1}^{p} \omega_{\max, k}.$$
 
-**Reading the statistic.** Each $R^{2}_{k} \in [0, 1]$ is the reliability of the best item-weighted composite for that dimension; $\mathrm{nFK}$ is "how many factors' worth of reliable measurement" the item set provides. When items measuring a factor are tau-equivalent (uniform loadings, uniform within-cluster correlation), $\omega_{\max}$ collapses to Cronbach's $\alpha$, and for symmetric scales further to Spearman-Brown. When $R$ is rank-deficient, components with zero loadings contribute zero, so $\mathrm{rank}(R)$ is an upper bound on $\mathrm{nFK}$. When $\mathrm{diag}(R) = 1$ throughout, every item is read as fully reproducing itself, every component is exactly recoverable from the items, and $\mathrm{nFK} = p$ regardless of off-diagonal magnitude. Inter-item correlation lowers nFK only in combination with reliability below 1 on the diagonal. The section *What the diagonal means* gives a closed form for nFK that makes this exact.
+**Reading the statistic.** Each $R^{2}_{k} \in [0, 1]$ is the reliability of the best item-weighted composite for that dimension, or equivalently how much of the ceiling that dimension reaches; $\mathrm{nFK}$ is "how many factors' worth of reliable measurement" the item set provides. When items measuring a factor are tau-equivalent (uniform loadings, uniform within-cluster correlation), $\omega_{\max}$ collapses to Cronbach's $\alpha$, and for symmetric scales further to Spearman-Brown. When $R$ is rank-deficient, components with zero loadings contribute zero, so $\mathrm{rank}(R)$ is an upper bound on $\mathrm{nFK}$. When $\mathrm{diag}(R) = 1$ throughout, every item is already at the ceiling, every component is exactly recoverable from the items, and $\mathrm{nFK} = p$ regardless of off-diagonal magnitude. Inter-item correlation lowers nFK only in combination with reliability below 1 on the diagonal. The section *What the diagonal means* gives a closed form for nFK that makes this exact.
 
 ## Other statistics for indexing the effective number of factors or variables in a set
 
@@ -136,7 +138,7 @@ ref <- list(
   list(
     ex          = "#5",
     diag        = 0.9, r = 0.2,
-    description = "Six items at weak inter-correlation (r = 0.2), each with retest reliability 0.9, so 10% of each item's variance does not persist over the interval. This matrix discounts each PC accordingly, and inter-correlation now reduces nFK below p. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.2)/(1 + 5&middot;0.2) = 0.95; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.2)/(1 &minus; 0.2) = 0.875 each; sum = 5.325. (#10 has the same off-diagonals with diag = 1.)",
+    description = "Six items at weak inter-correlation (r = 0.2), each with retest reliability 0.9, so every item falls 0.1 short of the ceiling. Each PC is discounted accordingly, and inter-correlation now adds to the discount. Closed form: R&sup2;<sub>PC1</sub> = (0.9 + 5&middot;0.2)/(1 + 5&middot;0.2) = 0.95; R&sup2;<sub>k&gt;1</sub> = (0.9 &minus; 0.2)/(1 &minus; 0.2) = 0.875 each; sum = 5.325. (#10 has the same off-diagonals with diag = 1.)",
     m           = mk(0.2, dg = 0.9)
   ),
   list(
@@ -175,7 +177,7 @@ ref <- list(
   list(
     ex          = "#10",
     diag        = 1.0, r = 0.2,
-    description = "Same off-diagonals as #5 (r = 0.2), but with 1s on the diagonal: each item is read as fully reproducing itself. Every PC is then exactly recoverable from the items, so nFK = p = 6 regardless of off-diagonal magnitude. Inter-correlation lowers nFK only together with reliability below 1 on the diagonal, as in #5. See <em>What the diagonal means</em> below.",
+    description = "Same off-diagonals as #5 (r = 0.2), but with 1s on the diagonal: every item is at its ceiling. Every PC is then exactly recoverable from the items, so nFK = p = 6 regardless of off-diagonal magnitude. Inter-correlation lowers nFK only together with reliability below 1 on the diagonal, as in #5. See <em>What the diagonal means</em> below.",
     m           = mk(0.2)
   ),
   list(
@@ -349,7 +351,33 @@ knitr::kable(verify, format = "html", escape = FALSE,
 
 ## What the diagonal means: matching the measurement interval
 
-Cases #10 and #11 (r = 0.2 and r = 0.7, both with diag = 1) give `nFK = 6`, and case #12 does the same at r = 0.99. The reason lies in what a diagonal of 1 claims. In a correlation matrix computed from a single administration, each off-diagonal entry is r<sub>xy</sub>[m] for some m &gt; 0: different items are answered at different moments, seconds or minutes apart. Each 1 on the diagonal is r<sub>xx</sub>[0], an item correlated with itself at no interval at all. The two kinds of entry describe different intervals. Read literally, the matrix says that every item reproduces itself perfectly while differing from the others, so every dimension the items span, however small, is fully measured.
+Cases #10 and #11 (r = 0.2 and r = 0.7, both with diag = 1) give `nFK = 6`, and case #12 does the same at r = 0.99. The reason lies in what a diagonal of 1 claims.
+
+### Observed agreement and its ceiling
+
+Two diagonals are involved, and they play different roles:
+
+- **The diagonal you supply** is observed agreement: how strongly each item correlates with another administration of itself.
+- **The 1s `nFK` supplies** are the ceiling: the most that agreement could be. Call the input $R$, and the same matrix with 1s on the diagonal $O$. The off-diagonals of the two are identical.
+
+For two items the comparison can be done by hand. If each has diagonal *d* and they correlate *r*, the two dimensions are their sum, which reaches (*d* + *r*)/(1 + *r*) of its ceiling, and their difference, which reaches (*d* &minus; *r*)/(1 &minus; *r*). `nFK` adds the two. With *r* = .20:
+
+```{r ceiling_demo}
+ceil_tab <- do.call(rbind, lapply(c(.30, .60, .99, 1), function(d) {
+  res <- nFK(matrix(c(d, .2, .2, d), 2))
+  data.frame(d = sprintf("%.2f", d), sum = sprintf("%.3f", res$r2[1]),
+             diff = sprintf("%.3f", res$r2[2]), nFK = sprintf("%.3f", res$nFK),
+             pct = sprintf("%.0f%%", 100 * res$nFK / 2))
+}))
+knitr::kable(ceil_tab, align = "r", row.names = FALSE,
+             col.names = c("Observed diagonal (d)", "Sum: (d + .2)/1.2",
+                           "Difference: (d - .2)/.8", "nFK", "Share of the ceiling (2)"),
+             caption = "Two items correlating .20. Only the observed diagonal changes; the ceiling stays at 1.")
+```
+
+### A diagonal of 1 puts the ceiling where the observation belongs
+
+In a correlation matrix computed from a single administration, each off-diagonal entry is r<sub>xy</sub>[m] for some m &gt; 0: different items are answered at different moments, seconds or minutes apart. Each 1 on the diagonal is r<sub>xx</sub>[0], an item correlated with itself at no interval at all, which is the ceiling by definition. The two kinds of entry describe different intervals. Read literally, the matrix says that every item has been observed to agree with itself perfectly while differing from the others, so every dimension the items span, however small, is fully measured.
 
 ### A closed form for nFK
 
@@ -357,7 +385,7 @@ When the input $R$ is positive semidefinite and its diag-1 version $O$ is invert
 
 $$\mathrm{nFK} \;=\; \mathrm{tr}(O^{-1}R) \;=\; p \;-\; \sum_{j=1}^{p} (1 - r_{jj})\,\mathrm{VIF}_j \;=\; \sum_{j=1}^{p}\left[\,1 - \frac{1 - r_{jj}}{1 - R^2_j}\,\right],$$
 
-where $\mathrm{VIF}_j = (O^{-1})_{jj} = 1/(1 - R^2_j)$ and $R^2_j$ is the squared multiple correlation of item j with the other items. Each item contributes one term: one, minus the ratio of the share of item j that does not persist over m (1 &minus; r<sub>jj</sub>) to the share that the other items cannot predict (1 &minus; R&sup2;<sub>j</sub>). An item whose non-persisting share is small next to what the other items leave unpredicted adds nearly a full dimension. An item whose two shares are about equal adds almost nothing. The table checks the identity on every reference case whose O is invertible. (In #2, #7 and #9, O is singular, and the smoothing in step 3 does the work.)
+where $\mathrm{VIF}_j = (O^{-1})_{jj} = 1/(1 - R^2_j)$ and $R^2_j$ is the squared multiple correlation of item j with the other items. Read from left to right, nFK starts at the ceiling, p, and subtracts each item's *shortfall* from the ceiling, 1 &minus; r<sub>jj</sub>, multiplied by VIF<sub>j</sub>, which is 1 for an item unrelated to the others and grows as the item becomes redundant with them. If all items were unrelated, nFK would simply be the sum of the diagonal; redundancy makes the same shortfall cost more. In the last form, each item contributes one term: one, minus the ratio of its shortfall to the share of item j that the other items cannot predict (1 &minus; R&sup2;<sub>j</sub>). An item whose shortfall is small next to what the other items leave unpredicted adds nearly a full dimension. An item whose shortfall is about as large as that adds almost nothing. The table checks the identity on every reference case whose O is invertible. (In #2, #7 and #9, O is singular, and the smoothing in step 3 does the work.)
 
 ```{r identity}
 id_tab <- do.call(rbind, lapply(ref, function(r) {
@@ -381,7 +409,7 @@ knitr::kable(id_tab, format = "html", escape = FALSE, row.names = FALSE,
 
 Three consequences follow.
 
-- **A diagonal of 1 carries no information.** With every r<sub>jj</sub> = 1, every term is 1 and nFK = p for any full-rank correlation matrix. Cases #1, #10, #11 and #12 show what nFK cannot read, not a property of those particular matrices.
+- **A diagonal of 1 carries no information.** With every r<sub>jj</sub> = 1 there is no shortfall, every term is 1, and nFK = p for any full-rank correlation matrix. Cases #1, #10, #11 and #12 show what nFK cannot read, not a property of those particular matrices.
 - **Neither does a retest-adjusted matrix.** Dividing each correlation by &radic;(r<sub>xx</sub>[m] r<sub>yy</sub>[m]) gives the correlations among expected scores over m. Their diagonal is 1 by construction, so nFK = p again whenever the matrix is full rank. The adjusted matrix answers whether the items' expected scores are distinct. It cannot say how many of those dimensions the items measure as administered.
 - **nFK is linear in each diagonal entry, with slope VIF<sub>j</sub>.** That is, &part;nFK/&part;r<sub>jj</sub> = VIF<sub>j</sub> exactly. For weakly related items VIF is near 1, so misestimating one reliability by .05 moves nFK by about .05. For near-collinear items VIF is large. In #12 every VIF<sub>j</sub> is `r sprintf("%.1f", diag(solve(ref[[12]]$m))[1])`, so lowering one item's reliability by .005 lowers nFK by `r sprintf("%.2f", .005 * diag(solve(ref[[12]]$m))[1])`, and lowering all six lowers it from 6 to 3.5 (see below). The same arithmetic turns #10 and #11 into #5 and #6: 6 &minus; 6 &times; 0.1 &times; 1.125 = 5.325 and 6 &minus; 6 &times; 0.1 &times; 2.815 = 4.311.
 
@@ -389,9 +417,11 @@ Three consequences follow.
 
 The input should take its diagonal and its off-diagonals from the same interval: r<sub>xx</sub>[m] on the diagonal and r<sub>xy</sub>[m] off it. For two administrations of the same items, `avgLagR(x1, x2)` builds exactly this matrix. Its diagonal holds each item's retest correlation over the interval, and each off-diagonal is the average of the two cross-lagged correlations (x at the first administration with y at the second, and y at the first with x at the second). `nFK(avgLagR(x1, x2))` then counts how many dimensions' worth of the items persist over that interval. `cov2cor(avgLagR(x1, x2))` is the retest-adjusted matrix, on which nFK returns p. Since every entry depends on m, so does nFK: with retests at several intervals, nFK can be traced across m.
 
+For ratings of the same targets by different raters, `betweenR()` builds the corresponding matrix from a file with one row per rating: ICCs on the diagonal, and off it the correlation of one rater's rating on x with a *different* rater's rating on y. `nFK(betweenR(...)$r)` then counts how many dimensions of reputation come through in a single rating per trait. Use `$r` rather than the covariances in `$cov`, because the ceiling is 1 only on the correlation scale. A single rating (or a single administration) is the unit here. Averages over several raters or occasions sit closer to the ceiling and give a higher nFK, so report what the scores in the matrix stand for.
+
 Within a single survey, the off-diagonals are correlations between items answered seconds or minutes apart, and the matching diagonal is a retest over a similarly short interval, such as an item repeated later in the same session. Such very short retests run above alpha, while retests over two weeks often run below it. Placing a two-week retest on the diagonal of a within-survey matrix mismatches the intervals in the other direction: the diagonal is too low, retest-adjusted correlations can exceed 1, and the smoothing in step 3 ends up deciding the answer.
 
-One assumption remains. nFK uses one set of off-diagonals in two roles: in R, as the covariances among the persisting parts of the items, and in O, as the items' correlations on a single occasion. The two coincide only if every influence that does not persist over m is specific to one item. When such influences are shared across items (the same mood, setting or rater affecting every answer on an occasion), same-occasion correlations run higher than lagged ones.
+The off-diagonals of O are those of R by design. O is not meant to be the matrix that a single occasion or a single rater would produce. It is the matched-interval matrix with every item at its ceiling. Correlations between items answered on the same occasion, or by the same rater, usually run higher, because a mood, setting or rater's general impression can affect every answer given at once. Those correlations bear on a different question: how well one person's whole set of answers on one occasion would replicate. When the interest is in what persists over m, or in a reputation shared across raters, they should stay out of the input altogether, which `avgLagR()` and `betweenR()` ensure.
 
 ## Near-collinear matrices: #12 and #13
 
@@ -404,7 +434,7 @@ cat("Eigenvalues:", sprintf("%.2f", eigen(R6, symmetric = TRUE)$values), "\n")
 cat("Per-component r2:", sprintf("%.3f", nFK(R6)$r2), "\n")
 ```
 
-The eigenvalues are 5.95, then .01 five times. Every one is positive, so the matrix has full rank. The five small components are contrasts among the items (for example, A &minus; B), and with a diagonal of 1 each is fully reproducible, so its &omega;<sub>max</sub> is 1. In terms of the closed form, the other items predict A with R&sup2; = `r sprintf("%.4f", 1 - 1 / solve(R6)[1, 1])`, which leaves about `r sprintf("%.1f", 100 / solve(R6)[1, 1])`% of A unpredicted. With r<sub>AA</sub> = 1, no part of A fails to persist, so A contributes a full 1.
+The eigenvalues are 5.95, then .01 five times. Every one is positive, so the matrix has full rank. The five small components are contrasts among the items (for example, A &minus; B), and with a diagonal of 1 each is fully reproducible, so its &omega;<sub>max</sub> is 1. In terms of the closed form, the other items predict A with R&sup2; = `r sprintf("%.4f", 1 - 1 / solve(R6)[1, 1])`, which leaves about `r sprintf("%.1f", 100 / solve(R6)[1, 1])`% of A unpredicted. With r<sub>AA</sub> = 1, A is at its ceiling and has no shortfall, so it contributes a full 1.
 
 The comparison columns for case #12 answer a different question. They describe how evenly variance is spread across dimensions, and by that standard most of them put this matrix at one to two dimensions. (Gao's count of 4 is an artifact of its 99.5% cutoff, which falls among the five tied eigenvalues of .01.) `nFK` counts how many dimensions the items measure reliably, however small those dimensions are. Both readings are legitimate. The disagreement is over the estimand, not the arithmetic. The same split runs through the measurement literature. The classical reliability of difference scores depends on the component reliabilities as well as their correlation, so a difference between two highly correlated but perfectly reliable scores is itself perfectly reliable (Rogosa & Willett, 1983). Rönkkö and Cho (2022) define discriminant validity through the correlation after adjusting for reliability, under which any value below 1 means the measures are not identical. Work on construct redundancy, by contrast, treats a construct-level correlation of about .90 as evidence that two constructs are empirically indistinguishable (Le, Schmidt, Harter, & Lauver, 2010).
 
@@ -442,7 +472,7 @@ cat("VIF per item:", sprintf("%.2f", diag(solve(O13))[1]),
 cat("nFK:", sprintf("%.3f", nFK(R13)$nFK), "\n")
 ```
 
-The first dimension is recovered at .96, but each of the five contrasts only at .038. In the closed form, each item's VIF falls from 83.4 to 4.04, while its non-persisting share rises from 0 to .20, so each item contributes 1 &minus; 0.20 &times; 4.04 &asymp; 0.19 instead of 1. Note that #13 is exactly 0.8 &times; #12, so the scale-invariant gao\* and galwey\* columns give identical values for the two. The other comparison columns work on the diag-1 copy, where #13's correlations of .792 look like about three dimensions (six by Gao's cutoff), while nFK finds 1.15.
+The first dimension is recovered at .96, but each of the five contrasts only at .038. In the closed form, each item's VIF falls from 83.4 to 4.04, while its shortfall from the ceiling rises from 0 to .20, so each item contributes 1 &minus; 0.20 &times; 4.04 &asymp; 0.19 instead of 1. Note that #13 is exactly 0.8 &times; #12, so the scale-invariant gao\* and galwey\* columns give identical values for the two. The other comparison columns work on the diag-1 copy, where #13's correlations of .792 look like about three dimensions (six by Gao's cutoff), while nFK finds 1.15.
 
 #12 and #13 answer different questions, and both answers are correct. The retest-adjusted matrix (#12) answers whether the items are the same thing: they are not. nFK on the matched-interval matrix (#13) answers how many distinct things the items measure as administered over m: about one, plus a little. The two answers should be reported side by side rather than traded against each other.
 
@@ -560,7 +590,7 @@ A signal can be fully present in the expected scores and still show up as R&sup2
 
 **Large weights are fragile.** Weights of &plusmn;8 amplify any imprecision in the correlations. Estimating them needs large samples, cross-validation or shrinkage, and replication of the contrast pattern itself, not just of R&sup2;.
 
-**The reliability adjustment is the weak point.** The contrasts live in gaps of about .01 between each item's retest and its correlations with the other items, and by the closed form every misestimate of a diagonal entry moves nFK by VIF<sub>j</sub> times as much. If the reliabilities come from a different interval than the correlations, the small dimensions can be artifacts, or can vanish. The same holds if influences that do not persist over m are shared across items (for example, the same rater supplies every item on the same occasion). Taking the diagonal and the off-diagonals from the same pair of administrations, as `avgLagR()` does, and using different raters or occasions for different items helps.
+**The reliability adjustment is the weak point.** The contrasts live in gaps of about .01 between each item's retest and its correlations with the other items, and by the closed form every misestimate of a diagonal entry moves nFK by VIF<sub>j</sub> times as much. If the reliabilities come from a different interval than the correlations, the small dimensions can be artifacts, or can vanish. The same holds if the off-diagonals come from a single occasion or a single rater while the diagonal does not. Taking both from the same pairs of administrations, as `avgLagR()` does, or the same pairs of raters, as `betweenR()` does, avoids this.
 
 **Naming a residual is a validity claim.** A contrast such as "real-term claims minus foil claims" is not the same construct as either component. Residualized variables need their own validation (Lynam, Hoyle, & Newman, 2006).
 

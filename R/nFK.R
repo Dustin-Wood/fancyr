@@ -10,18 +10,22 @@
 #' \eqn{\omega_{\max}} collapses to Cronbach's \eqn{\alpha}, and for symmetric
 #' scales further to Spearman-Brown.
 #'
-#' Use \code{nFK} as a reliability-aware dimensionality summary — an
-#' alternative to procedures that ignore measurement error (Kaiser rule,
-#' parallel analysis on the unaltered correlation matrix).
-#' @param rMat Correlation matrix with reliability or communality estimates on
-#'   the diagonal (range 0 to 1). Off-diagonals are observed inter-item
-#'   correlations. Reliability on the diagonal — ideally retest correlations
-#'   over the same measurement interval as the inter-item correlations
-#'   (Wood, Lowman, Armstrong, & Harms, 2023) — is what makes the statistic
-#'   reliability-aware rather than just counting components. Setting the
-#'   diagonal to 1.0 returns \code{nFK = p} regardless of off-diagonals (every
-#'   item is its own perfectly-measured composite), which is correct under the
-#'   \eqn{\omega_{\max}} reading but typically not the answer the user wants.
+#' Put differently, \code{nFK} compares the agreement observed for each item (the
+#' diagonal of \code{rMat}: agreement with itself across occasions or raters)
+#' with the most there could be, a correlation of 1. It is the number of
+#' dimensions' worth of that ceiling the items reach. Procedures that work from
+#' a correlation matrix with 1s on the diagonal (Kaiser rule, parallel
+#' analysis) take every item to be at the ceiling already.
+#' @param rMat Correlation matrix with each item's observed agreement with
+#'   itself on the diagonal (range 0 to 1), and correlations between different
+#'   items off it. Both should come from the same measurement interval (Wood,
+#'   Lowman, Armstrong, & Harms, 2023): retest correlations with cross-lagged
+#'   correlations, as from \code{\link{avgLagR}}, or ICCs with correlations
+#'   across different raters, as in the \code{$r} matrix from
+#'   \code{\link{betweenR}}. Do not use covariances: the ceiling is 1 only on
+#'   the correlation scale. Setting the diagonal to 1 puts every item at its
+#'   ceiling and returns \code{nFK = p} for any full-rank matrix, however
+#'   strongly the items correlate; that is rarely the question being asked.
 #'   Variable names must be unique and contain no spaces.
 #' @param rotate Orthogonal rotation applied to the principal-component
 #'   loadings before the joint matrix is built. One of \code{"none"} (default)
@@ -31,6 +35,22 @@
 #'   goal is the reliability of each rotated factor (e.g., Big-Five solutions)
 #'   rather than total dimensionality.
 #' @details
+#' \strong{Observed agreement and its ceiling.} The matrix is used twice: as
+#' supplied (\eqn{\mathbf{R}}), and with 1s on the diagonal
+#' (\eqn{\mathbf{O}}). The 1s are the upper limit of agreement; they are
+#' specified rather than estimated, and do not replace the diagonal supplied.
+#' When \eqn{\mathbf{R}} has no negative eigenvalues and \eqn{\mathbf{O}} is
+#' invertible,
+#' \deqn{\mathrm{nFK} = \mathrm{tr}(\mathbf{O}^{-1}\mathbf{R}) =
+#' p - \sum_j (1 - r_{jj})\,\mathrm{VIF}_j}{nFK = tr(O^-1 R) = p - sum_j (1 -
+#' r_jj) VIF_j}
+#' that is, the ceiling for \eqn{p} items, minus each item's shortfall from it
+#' (\eqn{1 - r_{jj}}{1 - r_jj}) times its variance inflation factor, which is 1
+#' for an item unrelated to the others and larger the more redundant it is. For
+#' two items with .30 on the diagonal that correlate .20, the sum of the items
+#' reaches (.30 + .20)/(1 + .20) = .42 of its ceiling and their difference
+#' (.30 - .20)/(1 - .20) = .125, so \code{nFK} = .54 of a possible 2.
+#'
 #' \strong{Special cases.}
 #' \itemize{
 #'   \item \emph{\eqn{p} orthogonal items, each at reliability \eqn{\rho}}:
