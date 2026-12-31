@@ -39,6 +39,10 @@
 #'   semi-definite matrix (\code{\link[Matrix]{nearPD}}), keeping the ICCs on
 #'   the diagonal when all are positive. Defaults to \code{FALSE}. Tests always
 #'   refer to the unsmoothed estimates.
+#' @param k Optional number of ratings to average over (1 or more). Adds
+#'   \code{$r_k}, the correlations expected between averages of \code{k}
+#'   ratings and new averages of \code{k} ratings by different sources; see
+#'   \emph{Averages over k ratings}. \code{Inf} is allowed.
 #'
 #' @details
 #' \strong{Estimation.} The matrix is what "double entry" aims at: pair every
@@ -100,6 +104,39 @@
 #' (e.g. \code{psych::principal(fit$r, nfactors, covar = TRUE)}), so items that
 #' raters don't agree on carry little weight. \code{cov2cor(fit$r)} would give
 #' them the same weight as the rest.
+#'
+#' @section Averages over k ratings:
+#' The reliability of an average over three raters can be understood as its
+#' expected correlation with a new average, from three other raters sampled the
+#' same way. \code{$r_k} extends this to every pair of items: average one panel
+#' of \code{k} raters on \eqn{x} and a new panel of \code{k} on \eqn{y}, and
+#' correlate the two averages across targets. The expected value is
+#' \deqn{r_{xy(k)} = \frac{k\,r_{xy}}{\sqrt{[1 + (k - 1)\,r_{xx}]\,[1 + (k -
+#' 1)\,r_{yy}]}}}{r_xy(k) = k r_xy / sqrt([1 + (k - 1) r_xx] [1 + (k - 1)
+#' r_yy])}
+#' On the diagonal, where \eqn{x = y}, this is the Spearman-Brown formula. With
+#' ICCs of .30 and a correlation of .20, two panels of three should agree .56 on
+#' the same item and correlate .38 across the two items. \code{k = 1} gives
+#' \code{$r}, and \code{k = Inf} gives \code{r_adj}.
+#'
+#' \strong{Raters who rate every item.} The formula holds whether or not each
+#' rater rates all items. A rater's general impression of a target ties
+#' together that rater's own answers, but \eqn{x} and \eqn{y} here come from
+#' different panels. For the same reason, \code{$r_k} is \emph{not} what to
+#' expect when correlating two columns of averages from one panel. Those
+#' correlations include what is specific to its raters, which usually makes
+#' them higher.
+#'
+#' \strong{When a new panel is not equivalent.} Differences in raters' leniency
+#' count as disagreement, which suits targets that each have their own raters.
+#' If one panel rates all targets, its leniency is the same for every target
+#' and doesn't affect the correlations, which will then be higher than
+#' \code{$r_k}. For occasions, the new set has to be spaced like the first, and
+#' as far from it as the occasions in the data are from each other.
+#'
+#' Items with ICCs at or below zero are \code{NA} in \code{$r_k}. Items with
+#' ICCs just above zero give unstable values when \code{k} is large, which can
+#' exceed 1. No standard errors are given for \code{$r_k}.
 #'
 #' @section Double entry without the pairs:
 #' \strong{The problem.} With \eqn{n} raters of a target, double entry creates
@@ -177,18 +214,20 @@
 #' @return An object of class \code{fancyBetween}, a list with
 #' \describe{
 #'   \item{\code{r}}{The between matrix, ICCs on the diagonal.}
+#'   \item{\code{r_k}}{Only if \code{k} is given: expected correlations between
+#'     averages of \code{k} ratings by different sources.}
 #'   \item{\code{se}, \code{p}}{Matrices of standard errors and unadjusted
 #'     p-values.}
 #'   \item{\code{items}}{One row per item: \code{icc}, \code{se},
 #'     \code{ci.lower}, \code{ci.upper}, \code{t}, \code{p}, \code{p_adj},
 #'     \code{icc_k} (expected reliability of a unit's average over \code{k}
-#'     ratings by different sources, where \code{k} is the harmonic mean number
-#'     of ratings per unit), \code{k}, \code{n_rows}, \code{n_units}, and
+#'     ratings by different sources), \code{k} (as given, otherwise the harmonic
+#'     mean number of ratings per unit), \code{n_rows}, \code{n_units}, and
 #'     \code{n_repeated} (units with two or more ratings).}
 #'   \item{\code{pairs}}{One row per pair of different items: \code{r}, its
 #'     inference columns as above, and \code{r_adj}, the correlation relative
 #'     to the two ICCs, \code{r / sqrt(icc1 * icc2)} (\code{NA} if either is
-#'     not positive; can exceed 1).}
+#'     not positive; can exceed 1). With \code{k}, also \code{r_k}.}
 #'   \item{\code{within}}{The within matrix, on the same scale as \code{r}.}
 #'   \item{\code{cov}}{A list of the unstandardized \code{between},
 #'     \code{within}, and \code{total} covariance matrices.}
@@ -223,7 +262,7 @@
 #' @seealso \code{\link{allICCs}} for ICCs alone from \code{lme4};
 #'   \code{\link{avgLagR}} for two waves in wide format; \code{\link{nFK}} for
 #'   how many dimensions come through in a single rating per item (pass it
-#'   \code{$r}, not \code{$cov}).
+#'   \code{$r}, not \code{$cov} or \code{$r_k}).
 #'
 #' @examples
 #' # People described themselves in two waves about a year apart, so "between"
@@ -241,10 +280,14 @@
 #' round(fit$r, 2)
 #' head(fit$pairs)
 #'
+#' # Averages over two occasions, correlated with averages over two new ones
+#' round(betweenR(long, items, between = "id", across = "wave", k = 2)$r_k, 2)
+#'
 #' @export
 betweenR <- function(data, items, between, across = NULL,
                      se_over = c("auto", "both", "between"), conf = .95,
-                     p_adjust = "BH", drop_self = FALSE, posdef = FALSE) {
+                     p_adjust = "BH", drop_self = FALSE, posdef = FALSE,
+                     k = NULL) {
 
   se_over <- match.arg(se_over)
   p_adjust <- match.arg(p_adjust, stats::p.adjust.methods)
@@ -255,6 +298,8 @@ betweenR <- function(data, items, between, across = NULL,
     stop("`conf` must be a number between 0 and 1.", call. = FALSE)
   if (!(isFALSE(posdef) || identical(posdef, "Higham")))
     stop("`posdef` must be FALSE or \"Higham\".", call. = FALSE)
+  if (!is.null(k) && (!is.numeric(k) || length(k) != 1L || is.na(k) || k < 1))
+    stop("`k` must be a single number, 1 or more.", call. = FALSE)
   for (a in c("between", if (!is.null(across)) "across")) {
     v <- get(a)
     if (!is.character(v) || length(v) != 1L)
@@ -326,13 +371,14 @@ betweenR <- function(data, items, between, across = NULL,
   half <- stats::qt(1 - (1 - conf) / 2, df) * se
 
   icc <- diag(r)
-  k <- apply(counts, 2, function(n) { n <- n[n > 0]; length(n) / sum(1 / n) })
+  n_avg <- if (is.null(k))
+    apply(counts, 2, function(n) { n <- n[n > 0]; length(n) / sum(1 / n) }) else k
   item_tab <- data.frame(
     item = items, icc = icc, se = diag(se),
     ci.lower = icc - diag(half), ci.upper = icc + diag(half),
     t = diag(tval), p = diag(pval),
     p_adj = stats::p.adjust(diag(pval), p_adjust),
-    icc_k = ifelse(icc > 0, k * icc / (1 + (k - 1) * icc), NA), k = k,
+    icc_k = ifelse(icc > 0, icc / (icc + (1 - icc) / n_avg), NA), k = n_avg,
     n_rows = colSums(M), n_units = n_between, n_repeated = n_repeated,
     row.names = NULL, stringsAsFactors = FALSE)
 
@@ -345,6 +391,7 @@ betweenR <- function(data, items, between, across = NULL,
     t = tval[ij], p = pval[ij], p_adj = stats::p.adjust(pval[ij], p_adjust),
     r_adj = r[ij] / (gm[ij[, 1]] * gm[ij[, 2]]),
     row.names = NULL, stringsAsFactors = FALSE)
+  if (!is.null(k)) pair_tab$r_k <- newPanelR(r, k)[ij]
 
   min_eigen <- min(eigen(r, symmetric = TRUE, only.values = TRUE)$values)
   if (identical(posdef, "Higham")) {
@@ -356,17 +403,29 @@ betweenR <- function(data, items, between, across = NULL,
   }
 
   unscale <- function(m) m * outer(scl, scl)
-  structure(list(
+  out <- structure(list(
     r = r, se = se, p = pval, items = item_tab, pairs = pair_tab,
     within = est$within,
     cov = lapply(est$cov, unscale),
     settings = list(between = between, across = across, se_over = se_over,
-                    conf = conf, p_adjust = p_adjust, posdef = posdef,
+                    conf = conf, p_adjust = p_adjust, posdef = posdef, k = k,
                     min_eigen = min_eigen, n_rows = nrow(X),
                     n_between = length(unique(b)),
                     n_single = n_single,
                     n_across = if (is.null(across)) NA_integer_ else length(unique(a)))),
     class = "fancyBetween")
+  if (!is.null(k)) out$r_k <- newPanelR(r, k)
+  out
+}
+
+# Expected correlations between averages of k ratings and averages of k ratings
+# by other sources, from the between matrix of single ratings: Spearman-Brown,
+# extended to pairs of items. Each item's average has variance
+# icc + (1 - icc) / k in units of a single rating's variance.
+newPanelR <- function(r, k) {
+  icc <- diag(r)
+  s <- sqrt(ifelse(icc > 0, icc + (1 - icc) / k, NA))
+  r / outer(s, s)
 }
 
 # Point estimates and jackknife standard errors for betweenR().
@@ -535,7 +594,7 @@ print.fancyBetween <- function(x, digits = 2, n = 10, ...) {
   show <- function(d, lead) {
     d <- utils::head(d, n)
     out <- d[lead]
-    for (v in setdiff(names(d), names(out))) if (v %in% c("icc", "r", "r_adj", "icc_k", cols))
+    for (v in setdiff(names(d), names(out))) if (v %in% c("icc", "r", "r_adj", "r_k", "icc_k", cols))
       out[[v]] <- ifelse(is.na(d[[v]]), "--",
                          if (v == "p_adj") fmtP(d[[v]]) else fmtNum(d[[v]], digits))
     print(out, row.names = FALSE, right = TRUE)
@@ -553,5 +612,8 @@ print.fancyBetween <- function(x, digits = 2, n = 10, ...) {
     cat("\nNot positive semi-definite (smallest eigenvalue ", fmtNum(s$min_eigen, 3),
         "); see `posdef`.\n", sep = "")
   cat("\nFull matrix in $r; all tests in $items and $pairs.\n")
+  if (!is.null(s$k))
+    cat("Expected correlations between separate averages of ", format(s$k),
+        " ratings in $r_k.\n", sep = "")
   invisible(x)
 }

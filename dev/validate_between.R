@@ -125,7 +125,40 @@ f2 <- betweenR(rbind(cbind(wave = 1, x1[c("id", it)]), cbind(wave = 2, x2[c("id"
                      one[c("wave", "id", it)]), it, "id", "wave")
 check("units rated once don't affect results", identical(f2$r, f$r) && f2$settings$n_single == 50)
 
-cat("\n4. Input handling\n")
+cat("\n4. Averages over k ratings\n")
+set.seed(4)
+n <- 20000; kk <- 3
+d <- simRatings(data.frame(t = rep(1:n, each = 2 * kk), r = seq_len(2 * kk * n)))
+panel <- rep(rep(1:2, each = kk), n)          # every rater rates every item
+m1 <- rowsum(d[panel == 1, items], d$t[panel == 1])
+m2 <- rowsum(d[panel == 2, items], d$t[panel == 2])
+fk <- betweenR(d[d$t <= 4000, ], items, "t", k = kk)
+expected <- kk * ST / sqrt(outer(1 + (kk - 1) * diag(ST), 1 + (kk - 1) * diag(ST)))
+check("simulated new panels correlate as the formula says", max(abs(cor(m1, m2) - expected)) < .025)
+check("within one panel, averages correlate more", cor(m1)[1, 2] > expected[1, 2] + .05)
+ok <- fk$items$icc > 0
+check("$r_k recovers it from single ratings", max(abs(fk$r_k - expected)[1:3, 1:3]) < .05)
+check("$items and $pairs match $r_k", all.equal(fk$items$icc_k[ok], unname(diag(fk$r_k))[ok]) &&
+        all.equal(fk$pairs$r_k[1], fk$r_k[1, 2]) && all(fk$items$k == kk))
+s3 <- items[1:3]; d4 <- d[d$t <= 500, ]
+f0 <- betweenR(d4, s3, "t")
+check("k = 1 gives $r", max(abs(betweenR(d4, s3, "t", k = 1)$r_k - f0$r)) < 1e-12)
+fi <- betweenR(d4, s3, "t", k = Inf)
+check("k = Inf gives r_adj", all.equal(fi$pairs$r_k, fi$pairs$r_adj) && all.equal(fi$items$icc_k, rep(1, 3)))
+check("without k: no $r_k, k from the data", is.null(f0$r_k) && is.null(f0$pairs$r_k) &&
+        all.equal(f0$items$k, rep(6, 3)))
+check("worked example in ?betweenR", all(round(
+  newPanelR(matrix(c(.3, .2, .2, .3), 2), 3)[1, ], 2) == c(.56, .38)))
+neg <- newPanelR(matrix(c(-.02, .01, .01, .3), 2), 5)
+check("ICC below zero gives NA", identical(is.na(neg), matrix(c(TRUE, TRUE, TRUE, FALSE), 2)))
+cr <- simRatings(expand.grid(t = 1:n, r = 1:(2 * kk)))   # one panel rates all targets
+c1 <- rowsum(cr[cr$r <= kk, items], cr$t[cr$r <= kk]); c2 <- rowsum(cr[cr$r > kk, items], cr$t[cr$r > kk])
+check("leniency drops out when a panel rates everyone", all(diag(cor(c1, c2))[1:3] > diag(expected)[1:3] + .01))
+check("bad k", all(sapply(list(0, NA, "a", 1:2), function(k) errs(betweenR(d4, s3, "t", k = k)))))
+check("prints with k", any(grepl("r_k", capture.output(print(betweenR(d4, s3, "t", k = 3))))))
+
+cat("\n5. Input handling\n")
+d <- simRatings(expand.grid(t = 1:40, r = 1:20))
 check("unknown item", errs(betweenR(d, "nope", "t")))
 check("nothing rated twice", errs(betweenR(d[!duplicated(d$t), ], items, "t")))
 check("constant item", errs(betweenR(transform(d, x1 = 1), items, "t")))
@@ -139,7 +172,7 @@ check("drop_self", betweenR(d, items, "t", "r", drop_self = TRUE)$settings$n_row
 
 } else {
 
-cat("\n5. Coverage and error rates (nominal .95 and .05)\n")
+cat("\n6. Coverage and error rates (nominal .95 and .05)\n")
 run <- function(lab, design, R = 150) {
   truth <- c(diag(ST), ST[1, 2], 0, 0)
   m <- sapply(seq_len(R), function(i) {

@@ -65,3 +65,25 @@ cat(sprintf("  rotate='varimax' : nFK = %.6f, r2 = [%s]\n",
 cat(sprintf("  total invariant? %s   (per-PC redistributed? %s)\n",
             isTRUE(all.equal(res_none$nFK, res_vmx$nFK)),
             !isTRUE(all.equal(sort(res_none$r2), sort(res_vmx$r2)))))
+
+# nFK as a limit on summed R^2: predict uncorrelated person-level variables from
+# one rating of each item, each item rated by a different rater.
+cat("\nSummed R^2 of uncorrelated person-level variables (unequal ICCs):\n")
+set.seed(1)
+B <- matrix(c(.6, .3, .1,  .3, .3, .1,  .1, .1, .15), 3, dimnames = list(letters[1:3], letters[1:3]))
+n <- 2e5
+Tm <- matrix(rnorm(3 * n), n) %*% chol(B)                         # infinite averages
+x  <- Tm + matrix(rnorm(3 * n), n) %*% diag(sqrt(1 - diag(B)))    # single ratings
+rot <- function(k) qr.Q(qr(matrix(rnorm(k^2), k)))
+sumR2 <- function(D) sum(sapply(summary(lm(D ~ x)), `[[`, "r.squared"))
+full  <- scale(Tm %*% solve(chol(B)) %*% rot(3))                  # covers all dimensions
+part  <- (cbind(full, matrix(rnorm(2 * n), n)) %*% rot(5))[, 1:3] # only partly related
+res <- nFK(B)
+penetr <- c(
+  "any full set adds up to nFK"           = abs(sumR2(full) - res$nFK) < .01,
+  "partly related variables stay below"   = sumR2(part) < res$nFK - .01,
+  "one rating vs. infinite average = sqrt(ICC)" = max(abs(diag(cor(x, Tm)) - sqrt(diag(B)))) < .01,
+  "r2 = R^2 for each component"           = max(abs(res$r2 -
+    sapply(summary(lm(Tm %*% eigen(B)$vectors ~ x)), `[[`, "r.squared"))) < .01)
+cat(sprintf("  %-45s %s\n", names(penetr), ifelse(penetr, "PASS", "FAIL")), sep = "")
+if (!all_ok || !all(penetr)) quit(status = 1)

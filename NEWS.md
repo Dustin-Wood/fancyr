@@ -1,5 +1,21 @@
 # fancyr 0.1.0
 
+## Correlations across different ratings of the same target
+
+* New `betweenR()`: from a long file of ratings, how one rater's rating of a
+  target on one item correlates with a *different* rater's rating of it on
+  another, with ICCs on the diagonal, standard errors and tests.
+* `k` adds `$r_k`, the correlations to expect between averages of `k` ratings
+  and new averages of `k` ratings by other raters: the Spearman-Brown formula,
+  extended to pairs of items.
+* `?nFK` now leads with a more concrete meaning: when uncorrelated
+  person-level outcomes are predicted from a single rating of each item, their
+  R-squared values can add up to at most `nFK`. It also explains how to read
+  the input as the covariances of averages over infinitely many raters, that
+  each item is taken to come from a different rater, and that values in `r2`
+  equal maximal reliabilities only when all items have the same diagonal
+  (their sum always does).
+
 ## Plots for many items
 
 * `plot()` of a `reliabilitySensitivity()` result now handles any number of

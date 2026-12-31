@@ -37,7 +37,7 @@ All functions live in `R/` as individual files (one function per file, named to 
 
 **Correlational analyses:** `ccor()` (Cohen/scale-center correlations), `avgLagR()` (reliability-adjusted lag correlations), `avgRep()` (average replication reliability), `longR()` (long-form correlations), `phatd()`
 
-**Between matrix (long-format ratings):** `betweenR()` (class `fancyBetween`; how one rater's rating of a target on x correlates with a different rater's rating of it on y, ICCs on the diagonal). Closed-form pair sums rather than lavaan/lme4, with a two-way jackknife over `between` and `across` units (engine: `betweenEst()`). Checks: `dev/validate_between.R` (add `sim` for coverage).
+**Between matrix (long-format ratings):** `betweenR()` (class `fancyBetween`; how one rater's rating of a target on x correlates with a different rater's rating of it on y, ICCs on the diagonal). Closed-form pair sums rather than lavaan/lme4, with a two-way jackknife over `between` and `across` units (engine: `betweenEst()`). `k =` adds `$r_k`, expected correlations between averages over separate panels of k raters (`newPanelR()`). Checks: `dev/validate_between.R` (add `sim` for coverage).
 
 **Clustering & profiles:** `voiClusters()` / `voiClusters2()` (validity-relevant item clusters), `reflectedClusters()` / `reflectedRs()` (clusters with reflected items), `profileAnalysis()` (normative and distinctive profile correlations)
 

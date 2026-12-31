@@ -32,18 +32,31 @@ A named list with:
 \describe{
   \item{\code{PCAloadings}}{Unsmoothed PCA loadings (items x components),
     after rotation if requested.}
-  \item{\code{r2}}{Named numeric vector of \eqn{\omega_{\max,k}} — the
-    maximum reliability of the optimal composite for each component.}
-  \item{\code{nFK}}{Scalar — total effective number of orthogonal factors.}
+  \item{\code{r2}}{Named numeric vector: the \eqn{R^2} for predicting each
+    component from a single rating of each item, that is, how reliably the
+    component is recovered (see Details).}
+  \item{\code{nFK}}{The sum of \code{r2}: the most that the \eqn{R^2} values
+    of uncorrelated person-level variables can add up to, or the effective
+    number of orthogonal factors.}
 }
 }
 \description{
-Estimate the effective number of orthogonal factors measured by a set of
-items, weighted by how reliably each factor is recovered. Conceptually,
+Estimate how much about people a set of items can convey through a single
+rating of each item. Take any set of uncorrelated person-level variables,
+such as outcomes the items might predict, and predict each of them from one
+rating per item. However many there are, their \eqn{R^2} values can be
+expected to add up to at most \code{nFK}:
+\deqn{\sum_d R^2_d \le \mathrm{nFK} \le p}{sum_d R^2_d <= nFK <= p}
+With \code{nFK} = 2.5, single ratings can do no better than predicting two
+and a half uncorrelated outcomes perfectly. Averages over infinitely many
+raters or occasions could predict up to \eqn{p}, the number of items.
+
+\code{nFK} is also the effective number of orthogonal factors measured by
+the items, weighted by how reliably each factor is recovered:
 \deqn{\mathrm{nFK} = \sum_k \omega_{\max,k},}
-where \eqn{\omega_{\max,k}} (Bentler, 1968; Lord, 1958) is the maximum
-reliability achievable by the optimal linear composite of items measuring
-the \eqn{k}-th principal component. When items measuring a factor are
+where \eqn{\omega_{\max,k}} (Bentler, 1968; Lord, 1958) is the reliability
+of the \eqn{k}-th of \eqn{p} uncorrelated composites of the items, each as
+reliable as possible given those before it. When items measuring a factor are
 tau-equivalent (uniform loadings, uniform within-cluster correlation),
 \eqn{\omega_{\max}} collapses to Cronbach's \eqn{\alpha}, and for symmetric
 scales further to Spearman-Brown.
@@ -72,6 +85,64 @@ two items with .30 on the diagonal that correlate .20, the sum of the items
 reaches (.30 + .20)/(1 + .20) = .42 of its ceiling and their difference
 (.30 - .20)/(1 - .20) = .125, so \code{nFK} = .54 of a possible 2.
 
+\strong{Response penetration.} A single rating of item \eqn{j} correlates
+\eqn{\sqrt{r_{jj}}}{sqrt(r_jj)} with the average of infinitely many such
+ratings. That is also the most it can be expected to correlate with any
+person-level variable: .55 when \eqn{r_{jj}}{r_jj} = .30, reached if the
+variable depends on nothing but that average. \code{nFK} extends this to a
+set of items, in squared form:
+\itemize{
+  \item Each value in \code{r2} is the \eqn{R^2} for predicting one component
+    of the infinite averages from a single rating of each item. In the
+    example above, an outcome that depends only on the sum of the two
+    averages is predicted with \eqn{R^2} = .42, and one that depends only on
+    their difference with \eqn{R^2} = .125.
+  \item The values add up to \code{nFK} for \emph{any} set of uncorrelated
+    variables that the infinite averages predict perfectly and that covers
+    all their dimensions. Variables that they predict less than perfectly,
+    or that leave out some dimensions, add up to less.
+  \item Correlations don't add up this way: the sum of \eqn{R} depends on
+    which variables are chosen. For a summary on the correlation scale, use
+    \eqn{\sqrt{\mathrm{nFK}/p}}{sqrt(nFK / p)}, the root mean square
+    correlation across the \eqn{p} dimensions.
+  \item Small contributions to \eqn{R^2} are not always small correlations.
+    An item with \eqn{r_{jj}}{r_jj} = .02 can still correlate up to .14
+    with an outcome.
+}
+The limit applies to variables that describe the person, not the rating
+occasion. One reported by the same rater, or on the same day as a
+self-rating, can be predicted better. It also concerns expected values: in
+a small sample \eqn{R^2} runs higher by chance.
+
+\strong{Averages over infinitely many raters.} When items are rated by
+interchangeable raters, \eqn{\mathbf{R}}{R} can also be read as a covariance
+matrix: standardize the single ratings, average them over infinitely many
+raters, and don't standardize again. What is specific to a rater averages
+out, so the variance left in item \eqn{j} is \eqn{r_{jj}}{r_jj}. For each
+dimension, \code{nFK} takes the share of the variance of single ratings that
+would be left in such averages, and adds up the shares. It follows that
+\itemize{
+  \item an item with \eqn{r_{jj}}{r_jj} near zero adds almost nothing,
+    although many such items can add up;
+  \item the number of raters in a sample affects how precisely \code{nFK} is
+    estimated, not what it estimates;
+  \item \code{nFK} does not say how many dimensions the averages themselves
+    have. Two items with .30 on the diagonal give \code{nFK} = .60 if they
+    are unrelated and .47 if their averages correlate .99. Nor does
+    \code{cov2cor(rMat)} answer that: it gives every item the same weight,
+    however little raters agree on it, and returns \eqn{p}.
+}
+The same reading applies to occasions if they are interchangeable, that is,
+if retest correlations don't depend on the time between occasions.
+
+\strong{Every item from a different rater.} The off-diagonal entries of both
+matrices are correlations across raters (or occasions). \code{nFK} and
+\code{r2} therefore describe predictions from items that each come from a
+different rater. When one rater supplies all the items, results also depend
+on what is specific to that rater across items, such as a general impression
+of the target. This tends to make sums of items less dependable and
+differences between them more so, and the total can differ from \code{nFK}.
+
 \strong{Special cases.}
 \itemize{
   \item \emph{\eqn{p} orthogonal items, each at reliability \eqn{\rho}}:
@@ -95,8 +166,9 @@ combinations of items), and this smoothing is what drives \eqn{R^2_k} below
 1 in collinear cases. From the smoothed item block \eqn{\mathbf{R}_{xx}}
 and item-component block \eqn{\mathbf{L}^*}, compute the OLS \eqn{R^2_k =
 \mathbf{L}^{*\prime}_{\cdot k} \mathbf{R}_{xx}^{-1} \mathbf{L}^*_{\cdot k}};
-each \eqn{R^2_k} equals \eqn{\omega_{\max,k}} for the \eqn{k}-th component,
-and \code{nFK} is their sum.
+\code{nFK} is their sum. Without rotation, each \eqn{R^2_k} equals
+\eqn{\omega_{\max,k}} when all items have the same value on the diagonal.
+Otherwise the two can differ for single components, but not in total.
 }
 \references{
 Bentler, P. M. (1968). Alpha-maximized factor analysis (alphamax): Its
