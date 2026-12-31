@@ -86,4 +86,27 @@ penetr <- c(
   "r2 = R^2 for each component"           = max(abs(res$r2 -
     sapply(summary(lm(Tm %*% eigen(B)$vectors ~ x)), `[[`, "r.squared"))) < .01)
 cat(sprintf("  %-45s %s\n", names(penetr), ifelse(penetr, "PASS", "FAIL")), sep = "")
-if (!all_ok || !all(penetr)) quit(status = 1)
+
+# Over time: two traits that change at different rates, rated on two occasions.
+cat("\nPrediction over time:\n")
+L <- matrix(c(.8, .7, .2, .1, .3, .8), 3); G <- diag(c(.85, .6))
+R <- L %*% G %*% t(L); dimnames(R) <- list(letters[1:3], letters[1:3])
+O <- R; diag(O) <- 1
+f1 <- matrix(rnorm(2 * n), n)
+f2 <- f1 %*% G + matrix(rnorm(2 * n), n) %*% sqrt(diag(2) - G^2)
+x  <- f1 %*% t(L) + matrix(rnorm(3 * n), n) %*% diag(sqrt(1 - rowSums(L^2)))
+res <- nFK(R)
+half <- solve(chol(O))
+retests <- replicate(5, { W <- half %*% rot(3); sum(diag(t(W) %*% R %*% W)) })
+# one item: retest .70 over the interval, .85 over a few days
+s <- .70 / .85
+over_time <- c(
+  "retests of uncorrelated composites add to nFK" = max(abs(retests - res$nFK)) < .005,
+  "later standing predicted below the limit"      = sumR2(f2) < res$nFK,
+  "worked example in ?nFK (.76, .84)"             =
+    all(round(c(sqrt(.85) * s, sqrt(.70)), 2) == c(.76, .84)),
+  "$r_k gives the limit for averages of k raters" = {
+    k <- 3; Bk <- B; diag(Bk) <- diag(B) + (1 - diag(B)) / k
+    abs(nFK(newPanelR(B, k))$nFK - sum(diag(solve(Bk, B)))) < .005 })
+cat(sprintf("  %-45s %s\n", names(over_time), ifelse(over_time, "PASS", "FAIL")), sep = "")
+if (!all_ok || !all(penetr, over_time)) quit(status = 1)

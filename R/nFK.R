@@ -1,39 +1,34 @@
 #' Number of Orthogonal Factors Measured by Set
 #' @description
-#' Estimate how much about people a set of items can convey through a single
-#' rating of each item. Take any set of uncorrelated person-level variables,
-#' such as outcomes the items might predict, and predict each of them from one
-#' rating per item. However many there are, their \eqn{R^2} values can be
+#' How well could a set of items ever predict things about people? \code{nFK}
+#' estimates the limit from the ratings alone, before any outcome is measured.
+#' It answers this for two common situations:
+#' \itemize{
+#'   \item \strong{Prediction from raters.} A supervisor rates each employee on
+#'     20 traits. How well could \emph{one} supervisor's ratings predict
+#'     outcomes such as sales, promotion, or turnover?
+#'   \item \strong{Prediction over time.} Applicants complete an inventory
+#'     today. How well could their answers predict how they are doing \emph{a
+#'     year from now}?
+#' }
+#' In both, take any set of uncorrelated outcomes and predict each from the
+#' items. However many outcomes there are, their \eqn{R^2} values can be
 #' expected to add up to at most \code{nFK}:
 #' \deqn{\sum_d R^2_d \le \mathrm{nFK} \le p}{sum_d R^2_d <= nFK <= p}
-#' With \code{nFK} = 2.5, single ratings can do no better than predicting two
-#' and a half uncorrelated outcomes perfectly. Averages over infinitely many
-#' raters or occasions could predict up to \eqn{p}, the number of items.
+#' where \eqn{p} is the number of items. If 20 items have \code{nFK} = 2.5, they
+#' can do no better than predicting two and a half uncorrelated outcomes
+#' perfectly, or five with \eqn{R^2} = .50 each.
 #'
-#' \code{nFK} is also the effective number of orthogonal factors measured by
-#' the items, weighted by how reliably each factor is recovered:
-#' \deqn{\mathrm{nFK} = \sum_k \omega_{\max,k},}
-#' where \eqn{\omega_{\max,k}} (Bentler, 1968; Lord, 1958) is the reliability
-#' of the \eqn{k}-th of \eqn{p} uncorrelated composites of the items, each as
-#' reliable as possible given those before it. When items measuring a factor are
-#' tau-equivalent (uniform loadings, uniform within-cluster correlation),
-#' \eqn{\omega_{\max}} collapses to Cronbach's \eqn{\alpha}, and for symmetric
-#' scales further to Spearman-Brown.
-#'
-#' Put differently, \code{nFK} compares the agreement observed for each item (the
-#' diagonal of \code{rMat}: agreement with itself across occasions or raters)
-#' with the most there could be, a correlation of 1. It is the number of
-#' dimensions' worth of that ceiling the items reach. Procedures that work from
-#' a correlation matrix with 1s on the diagonal (Kaiser rule, parallel
-#' analysis) take every item to be at the ceiling already.
+#' \code{nFK} is also the effective number of orthogonal factors measured by the
+#' items, weighted by how reliably each factor is recovered.
 #' @param rMat Correlation matrix with each item's observed agreement with
 #'   itself on the diagonal (range 0 to 1), and correlations between different
 #'   items off it. Both should come from the same measurement interval (Wood,
 #'   Lowman, Armstrong, & Harms, 2023): retest correlations with cross-lagged
 #'   correlations, as from \code{\link{avgLagR}}, or ICCs with correlations
 #'   across different raters, as in the \code{$r} matrix from
-#'   \code{\link{betweenR}}. Do not use covariances: the ceiling is 1 only on
-#'   the correlation scale. Setting the diagonal to 1 puts every item at its
+#'   \code{\link{betweenR}} (\code{$r_k} for averages over \code{k} raters). Do
+#'   not use covariances: the ceiling is 1 only on the correlation scale. Setting the diagonal to 1 puts every item at its
 #'   ceiling and returns \code{nFK = p} for any full-rank matrix, however
 #'   strongly the items correlate; that is rarely the question being asked.
 #'   Variable names must be unique and contain no spaces.
@@ -45,11 +40,97 @@
 #'   goal is the reliability of each rotated factor (e.g., Big-Five solutions)
 #'   rather than total dimensionality.
 #' @details
-#' \strong{Observed agreement and its ceiling.} The matrix is used twice: as
-#' supplied (\eqn{\mathbf{R}}), and with 1s on the diagonal
-#' (\eqn{\mathbf{O}}). The 1s are the upper limit of agreement; they are
-#' specified rather than estimated, and do not replace the diagonal supplied.
-#' When \eqn{\mathbf{R}} has no negative eigenvalues and \eqn{\mathbf{O}} is
+#' \strong{Prediction from raters.} Raters agree only partly, so one rater's
+#' ratings reflect the target only partly. If two supervisors' ratings of how
+#' dependable an employee is correlate .20, the rating by one of them can be
+#' expected to correlate at most \eqn{\sqrt{.20}}{sqrt(.20)} = .45 with
+#' anything about the employee, however important dependability is. \code{nFK}
+#' extends this limit from one item to a set.
+#' \itemize{
+#'   \item \emph{Input:} \code{nFK(betweenR(...)$r)}, from targets rated by two
+#'     or more raters each.
+#'   \item \emph{Would more raters help?} \code{nFK(betweenR(..., k = 3)$r_k)}
+#'     gives the limit for averages over three raters. The gain over one rater
+#'     can be weighed against the cost of two more.
+#'   \item \emph{Which outcomes?} Any that describe the target and don't come
+#'     from the same rater. A supervisor's trait ratings can predict that
+#'     supervisor's own performance ratings better than \code{nFK} allows,
+#'     because both contain the same personal impression.
+#' }
+#'
+#' \strong{Prediction over time.} People change, and answers also vary from one
+#' occasion to the next. If answers to an item correlate .50 with answers to it
+#' a year later, today's answer can be expected to correlate at most
+#' \eqn{\sqrt{.50}}{sqrt(.50)} = .71 with an outcome a year from now. An
+#' observed correlation of .30 is then 42\% of what was possible, not 30\%.
+#' \itemize{
+#'   \item \emph{Input:} \code{nFK(\link{avgLagR}(time1, time2))}, from people
+#'     who answered the items twice. The interval between the two should match
+#'     the interval you want to predict over.
+#'   \item \emph{How far ahead can we predict?} Compare \code{nFK} from a short
+#'     and a long interval. The drop shows how much predictive reach is lost
+#'     with time, and so whether people should be reassessed before a decision
+#'     is made.
+#'   \item \emph{Which outcomes?} How close an item can come to its limit depends
+#'     on the outcome. With a one-year retest correlation of .70, today's answer
+#'     correlates .70 with an outcome identical to next year's answer. It
+#'     correlates more with the person's actual standing next year (.76, if
+#'     answers a few days apart correlate .85), because next year's answer also
+#'     contains what is specific to that occasion. The limit is .84.
+#'   \item \emph{Conditions:} The limit holds if (a) the outcome is related to
+#'     the later answers at least as strongly as to the earlier ones, and (b)
+#'     its correlations with the two, multiplied, don't exceed the retest
+#'     correlation. For a set of items, both must hold for the items taken
+#'     together. Condition (a) can fail if answering the items itself affects
+#'     the outcome, or if the outcome is measured on the same day as the first
+#'     answers.
+#' }
+#'
+#' \strong{Using the result.}
+#' \itemize{
+#'   \item \emph{Choosing items.} Of two sets of the same length, the one with
+#'     the higher \code{nFK} leaves more room for prediction. An item that
+#'     hardly raises \code{nFK} is one that people don't agree on, or one that
+#'     repeats what other items convey.
+#'   \item \emph{Deciding how many scores to report.} Twenty items with
+#'     \code{nFK} = 3 don't support twenty separate conclusions about a person.
+#'     With \code{rotate = "varimax"}, \code{r2} shows how dependable each
+#'     rotated factor is.
+#'   \item \emph{Interpreting weak prediction.} Say that one rater's ratings of
+#'     an item correlate .10 with an outcome, and the limit is .45. Averages over
+#'     very many raters should then correlate .10/.45 = .22 with it. If that is
+#'     enough to be useful, add raters. If not, the item has little to do with
+#'     the outcome, and other items are needed.
+#' }
+#'
+#' \strong{What the limit does not say.}
+#' \itemize{
+#'   \item \emph{It is a limit, not a forecast.} It is reached only by outcomes
+#'     that depend on nothing but what the items measure dependably.
+#'   \item \emph{It applies to the total.} One outcome can't have an \eqn{R^2}
+#'     above 1, so \code{nFK} = 3 says little about it. For one item, use
+#'     \eqn{\sqrt{r_{jj}}}{sqrt(r_jj)}. For one outcome predicted from all items,
+#'     the limit is the reliability of the most reliable composite of the
+#'     items, usually close to the largest value in \code{r2}.
+#'   \item \emph{Outcomes that correlate} share some of what is predicted. Count
+#'     for each only the part not shared with those already counted.
+#'   \item \emph{Each item is taken to come from a different rater or occasion.}
+#'     When one person supplies all the answers at once, general impressions or
+#'     moods tie them together. The total often stays close to \code{nFK}, but
+#'     can be somewhat higher, and the limit for a single outcome can be clearly
+#'     lower.
+#'   \item \emph{It is an estimate.} \code{nFK} tends to be too high when there
+#'     are many items and few people, and so does \eqn{R^2} in small samples.
+#' }
+#'
+#' @section What nFK adds up:
+#' \strong{Agreement and its ceiling.} The matrix is used twice: as supplied
+#' (\eqn{\mathbf{R}}{R}), and with 1s on the diagonal (\eqn{\mathbf{O}}{O}). The
+#' 1s are the upper limit of agreement; they are specified rather than
+#' estimated, and do not replace the diagonal supplied. Procedures that work
+#' from a correlation matrix with 1s on the diagonal (Kaiser rule, parallel
+#' analysis) take every item to be at the ceiling already. When
+#' \eqn{\mathbf{R}}{R} has no negative eigenvalues and \eqn{\mathbf{O}}{O} is
 #' invertible,
 #' \deqn{\mathrm{nFK} = \mathrm{tr}(\mathbf{O}^{-1}\mathbf{R}) =
 #' p - \sum_j (1 - r_{jj})\,\mathrm{VIF}_j}{nFK = tr(O^-1 R) = p - sum_j (1 -
@@ -61,45 +142,21 @@
 #' reaches (.30 + .20)/(1 + .20) = .42 of its ceiling and their difference
 #' (.30 - .20)/(1 - .20) = .125, so \code{nFK} = .54 of a possible 2.
 #'
-#' \strong{Response penetration.} A single rating of item \eqn{j} correlates
-#' \eqn{\sqrt{r_{jj}}}{sqrt(r_jj)} with the average of infinitely many such
-#' ratings. That is also the most it can be expected to correlate with any
-#' person-level variable: .55 when \eqn{r_{jj}}{r_jj} = .30, reached if the
-#' variable depends on nothing but that average. \code{nFK} extends this to a
-#' set of items, in squared form:
+#' \strong{For raters: averages over infinitely many.} Standardize the single
+#' ratings, average them over infinitely many interchangeable raters, and don't
+#' standardize again. What is specific to a rater averages out, and the
+#' covariances of these averages are \eqn{\mathbf{R}}{R}. A single rating of an
+#' item correlates \eqn{\sqrt{r_{jj}}}{sqrt(r_jj)} with its average. Predict any
+#' \eqn{p} uncorrelated variables that together carry all the information in the
+#' averages, and the \eqn{R^2} values from single ratings add up to \code{nFK}.
+#' (The sum of \eqn{R}, in contrast, depends on which variables are chosen.) In
+#' the example above, an outcome that depends only on the sum of the two
+#' averages is predicted with \eqn{R^2} = .42, and one that depends only on
+#' their difference with \eqn{R^2} = .125. It follows that
 #' \itemize{
-#'   \item Each value in \code{r2} is the \eqn{R^2} for predicting one component
-#'     of the infinite averages from a single rating of each item. In the
-#'     example above, an outcome that depends only on the sum of the two
-#'     averages is predicted with \eqn{R^2} = .42, and one that depends only on
-#'     their difference with \eqn{R^2} = .125.
-#'   \item The values add up to \code{nFK} for \emph{any} set of uncorrelated
-#'     variables that the infinite averages predict perfectly and that covers
-#'     all their dimensions. Variables that they predict less than perfectly,
-#'     or that leave out some dimensions, add up to less.
-#'   \item Correlations don't add up this way: the sum of \eqn{R} depends on
-#'     which variables are chosen. For a summary on the correlation scale, use
-#'     \eqn{\sqrt{\mathrm{nFK}/p}}{sqrt(nFK / p)}, the root mean square
-#'     correlation across the \eqn{p} dimensions.
-#'   \item Small contributions to \eqn{R^2} are not always small correlations.
-#'     An item with \eqn{r_{jj}}{r_jj} = .02 can still correlate up to .14
-#'     with an outcome.
-#' }
-#' The limit applies to variables that describe the person, not the rating
-#' occasion. One reported by the same rater, or on the same day as a
-#' self-rating, can be predicted better. It also concerns expected values: in
-#' a small sample \eqn{R^2} runs higher by chance.
-#'
-#' \strong{Averages over infinitely many raters.} When items are rated by
-#' interchangeable raters, \eqn{\mathbf{R}}{R} can also be read as a covariance
-#' matrix: standardize the single ratings, average them over infinitely many
-#' raters, and don't standardize again. What is specific to a rater averages
-#' out, so the variance left in item \eqn{j} is \eqn{r_{jj}}{r_jj}. For each
-#' dimension, \code{nFK} takes the share of the variance of single ratings that
-#' would be left in such averages, and adds up the shares. It follows that
-#' \itemize{
-#'   \item an item with \eqn{r_{jj}}{r_jj} near zero adds almost nothing,
-#'     although many such items can add up;
+#'   \item an item with \eqn{r_{jj}}{r_jj} near zero adds almost nothing, though
+#'     many such items can add up, and \eqn{r_{jj}}{r_jj} = .02 still allows a
+#'     correlation of .14 with an outcome;
 #'   \item the number of raters in a sample affects how precisely \code{nFK} is
 #'     estimated, not what it estimates;
 #'   \item \code{nFK} does not say how many dimensions the averages themselves
@@ -108,18 +165,22 @@
 #'     \code{cov2cor(rMat)} answer that: it gives every item the same weight,
 #'     however little raters agree on it, and returns \eqn{p}.
 #' }
-#' The same reading applies to occasions if they are interchangeable, that is,
-#' if retest correlations don't depend on the time between occasions.
 #'
-#' \strong{Every item from a different rater.} The off-diagonal entries of both
-#' matrices are correlations across raters (or occasions). \code{nFK} and
-#' \code{r2} therefore describe predictions from items that each come from a
-#' different rater. When one rater supplies all the items, results also depend
-#' on what is specific to that rater across items, such as a general impression
-#' of the target. This tends to make sums of items less dependable and
-#' differences between them more so, and the total can differ from \code{nFK}.
+#' \strong{For occasions: retest correlations of composites.} No average over
+#' infinitely many occasions is needed. Form any \eqn{p} composites of the items
+#' that are uncorrelated under \eqn{\mathbf{O}}{O}, and correlate each with
+#' itself at the later occasion. These correlations add up to \code{nFK}.
 #'
-#' \strong{Special cases.}
+#' \strong{As a number of factors.}
+#' \deqn{\mathrm{nFK} = \sum_k \omega_{\max,k}}{nFK = sum_k omega_max,k}
+#' where \eqn{\omega_{\max,k}}{omega_max,k} (Bentler, 1968; Lord, 1958) is the
+#' reliability of the \eqn{k}-th of \eqn{p} uncorrelated composites of the
+#' items, each as reliable as possible given those before it. When items
+#' measuring a factor are tau-equivalent (uniform loadings, uniform
+#' within-cluster correlation), \eqn{\omega_{\max}}{omega_max} collapses to
+#' Cronbach's \eqn{\alpha}, and for symmetric scales further to Spearman-Brown.
+#'
+#' @section Special cases and method:
 #' \itemize{
 #'   \item \emph{\eqn{p} orthogonal items, each at reliability \eqn{\rho}}:
 #'     \eqn{\mathrm{nFK} = p \rho}.
@@ -153,7 +214,7 @@
 #'     component from a single rating of each item, that is, how reliably the
 #'     component is recovered (see Details).}
 #'   \item{\code{nFK}}{The sum of \code{r2}: the most that the \eqn{R^2} values
-#'     of uncorrelated person-level variables can add up to, or the effective
+#'     of uncorrelated outcomes can be expected to add up to, or the effective
 #'     number of orthogonal factors.}
 #' }
 #' @references
@@ -173,6 +234,33 @@
 #' Using retest-adjusted correlations as indicators of the semantic similarity
 #' of items. \emph{Journal of Personality and Social Psychology, 125}(2),
 #' 437--454. \doi{10.1037/pspp0000441}
+#' @seealso \code{\link{avgLagR}} and \code{\link{betweenR}} for the input
+#'   matrix.
+#' @examples
+#' # Prediction over time: people described themselves twice, about a year apart
+#' ok <- with(powerTraits$people, id[!linkageIssue])
+#' T1 <- powerTraits$T1[powerTraits$T1$id %in% ok, ]
+#' T2 <- powerTraits$T2[match(T1$id, powerTraits$T2$id), ]
+#'
+#' # With room for six items, which set could predict more a year ahead?
+#' narrow <- c("Talkative", "Shy", "Quiet", "Reserved", "Extraverted", "Introverted")
+#' broad  <- c("Talkative", "Shy", "Kind", "Organized", "Creative", "Anxious")
+#' nFK(avgLagR(T1[narrow], T2[narrow]))$nFK
+#' nFK(avgLagR(T1[broad], T2[broad]))$nFK
+#'
+#' # One item: the highest correlation to expect with an outcome a year later,
+#' # and the correlation observed with power as rated by others
+#' traits <- c("Assertive", "Dominant", "Influential")
+#' limit <- sqrt(diag(avgLagR(T1[traits], T2[traits])))
+#' observed <- cor(T1[traits], T2$power, use = "pairwise")[, 1]
+#' round(cbind(observed, limit), 2)
+#'
+#' # Prediction from raters, for a long file with one row per rating:
+#' \dontrun{
+#' nFK(betweenR(ratings, items, between = "target", across = "rater")$r)$nFK
+#' # averages over three raters
+#' nFK(betweenR(ratings, items, between = "target", across = "rater", k = 3)$r_k)$nFK
+#' }
 #' @importFrom Matrix nearPD
 #' @export
 

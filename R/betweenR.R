@@ -261,8 +261,9 @@
 #'
 #' @seealso \code{\link{allICCs}} for ICCs alone from \code{lme4};
 #'   \code{\link{avgLagR}} for two waves in wide format; \code{\link{nFK}} for
-#'   how many dimensions come through in a single rating per item (pass it
-#'   \code{$r}, not \code{$cov} or \code{$r_k}).
+#'   how well a set of items could predict outcomes from one rater's ratings
+#'   (pass it \code{$r}, not \code{$cov}) or from averages over \code{k}
+#'   raters (\code{$r_k}).
 #'
 #' @examples
 #' # People described themselves in two waves about a year apart, so "between"

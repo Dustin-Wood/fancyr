@@ -8,13 +8,13 @@
 * `k` adds `$r_k`, the correlations to expect between averages of `k` ratings
   and new averages of `k` ratings by other raters: the Spearman-Brown formula,
   extended to pairs of items.
-* `?nFK` now leads with a more concrete meaning: when uncorrelated
-  person-level outcomes are predicted from a single rating of each item, their
-  R-squared values can add up to at most `nFK`. It also explains how to read
-  the input as the covariances of averages over infinitely many raters, that
-  each item is taken to come from a different rater, and that values in `r2`
-  equal maximal reliabilities only when all items have the same diagonal
-  (their sum always does).
+* `?nFK` now leads with what the number is for: how well a set of items could
+  predict outcomes from one rater's ratings, or from answers given some time
+  earlier. The R-squared values of uncorrelated outcomes can be expected to add
+  up to at most `nFK`. The page covers both uses, what the limit does not say,
+  and an example with real data. It also corrects the description of `r2`,
+  whose values equal maximal reliabilities only when all items have the same
+  diagonal (their sum always does).
 
 ## Plots for many items
 
