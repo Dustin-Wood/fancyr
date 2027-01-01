@@ -41,6 +41,8 @@ All functions live in `R/` as individual files (one function per file, named to 
 
 **Limit for one outcome:** `predictionLimit()` (class `predictionLimit`; highest R2 for a single outcome when one person answers all items: largest eigenvalue of S^-1 R). Ratings in: nested cross-validation over targets with a ridge penalty (`limitFromRatings()`, `learnWeights()`, and `pairCov()`, a fast complete-data version of `betweenEst()`). Correlations in: `bestComposite()`, no cross-validation. Checks: `dev/validate_predictionLimit.R` (modes `cv`, `large`).
 
+**Choosing items:** `nFKitems()` (class `nFKitems`; orders items by what each adds to nFK, i.e. agreement on its residual given the items already chosen, and finds the best set of a given `size` by one-for-one exchanges). Ratings in: `held_out` column from re-choosing within folds (`heldOutPath()`); shares `prepareRatings()`, `learnWeights()` and `pairCov()` with `predictionLimit()`. Checks: `dev/validate_nFKitems.R` (mode `sim`).
+
 **Clustering & profiles:** `voiClusters()` / `voiClusters2()` (validity-relevant item clusters), `reflectedClusters()` / `reflectedRs()` (clusters with reflected items), `profileAnalysis()` (normative and distinctive profile correlations)
 
 **Dimensionality:** `nFK()` (number of orthogonal factors in a set — active development), `nPCX()` (number of independent PCA dimensions), `qrrSplithalf()` (split-half reliability)

@@ -17,3 +17,15 @@ zapNum <- function(x) {
   if (is.factor(x)) x <- as.character(x)
   as.numeric(unclass(x))
 }
+
+# Run `code` with a seed, leaving the user's random-number stream as it was.
+withSeed <- function(seed, code) {
+  if (!is.null(seed)) {
+    had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+    old <- if (had) get(".Random.seed", envir = globalenv(), inherits = FALSE)
+    on.exit(if (had) assign(".Random.seed", old, envir = globalenv())
+            else rm(".Random.seed", envir = globalenv()), add = TRUE)
+    set.seed(seed)
+  }
+  force(code)
+}

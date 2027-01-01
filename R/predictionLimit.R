@@ -279,32 +279,8 @@ bestComposite <- function(R, S) {
 
 limitFromRatings <- function(x, items, between, across, n_raters, avg, folds,
                              repeats, seed) {
-  if (!is.character(items) || !length(items) || anyDuplicated(items))
-    stop("`items` must be a character vector of different column names.", call. = FALSE)
-  unknown <- setdiff(c(items, between, across), names(x))
-  if (length(unknown)) stop("Not found in `x`: ", paste(unknown, collapse = ", "), call. = FALSE)
-  if (any(c(between, across) %in% items) || identical(between, across))
-    stop("`between`, `across` and `items` must be different columns.", call. = FALSE)
-  id <- function(v) { v <- as.character(v); v[!is.na(v) & !nzchar(trimws(v))] <- NA; v }
-  b <- id(x[[between]])
-  a <- if (is.null(across)) paste0("row", seq_len(nrow(x))) else id(x[[across]])
-  X <- matrix(vapply(x[items], zapNum, numeric(nrow(x))), ncol = length(items),
-              dimnames = list(NULL, items))
-  X[!is.finite(X)] <- NA
-
-  # As in betweenR(): only targets rated by two or more different sources
-  keep <- !is.na(a) & !is.na(b) & rowSums(!is.na(X)) > 0
-  X <- X[keep, , drop = FALSE]; a <- a[keep]; b <- b[keep]
-  first <- !duplicated(paste(match(b, unique(b)), match(a, unique(a))))
-  rep2 <- b %in% b[first][duplicated(b[first])]
-  X <- X[rep2, , drop = FALSE]
-  a <- match(a[rep2], unique(a[rep2])); b <- match(b[rep2], unique(b[rep2]))
-  G <- length(unique(b))
-  if (G < 10 * folds)
-    stop("Cross-validation with ", folds, " folds needs at least ", 10 * folds,
-         " targets rated more than once; there are ", G, ".", call. = FALSE)
-  flat <- apply(X, 2, function(v) !isTRUE(stats::sd(v, na.rm = TRUE) > 0))
-  if (any(flat)) stop("No variance in: ", paste(items[flat], collapse = ", "), call. = FALSE)
+  d <- prepareRatings(x, items, between, across, folds)
+  X <- d$X; a <- d$a; b <- d$b; crossed <- d$crossed; G <- length(unique(b))
 
   if (!is.null(seed)) {
     had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
@@ -313,7 +289,6 @@ limitFromRatings <- function(x, items, between, across, n_raters, avg, folds,
             else rm(".Random.seed", envir = globalenv()), add = TRUE)
     set.seed(seed)
   }
-  crossed <- !is.null(across)
   penalties <- c(.01, .1, 1, 10, 100)
   # agreement among targets set aside, for each penalty: column 1 sums what
   # raters share, column 2 all variation, over the folds
@@ -359,6 +334,38 @@ limitFromRatings <- function(x, items, between, across, n_raters, avg, folds,
                                  seed = seed, penalty = pen, n_rows = nrow(X),
                                  n_between = G)),
             class = "predictionLimit")
+}
+
+# Ratings checked and reduced to targets with two or more sources: the items as a
+# matrix (X), and whose rating of whom each row is (a, b). Also for nFKitems().
+prepareRatings <- function(x, items, between, across, folds) {
+  if (!is.character(items) || !length(items) || anyDuplicated(items))
+    stop("`items` must be a character vector of different column names.", call. = FALSE)
+  unknown <- setdiff(c(items, between, across), names(x))
+  if (length(unknown)) stop("Not found in `x`: ", paste(unknown, collapse = ", "), call. = FALSE)
+  if (any(c(between, across) %in% items) || identical(between, across))
+    stop("`between`, `across` and `items` must be different columns.", call. = FALSE)
+  id <- function(v) { v <- as.character(v); v[!is.na(v) & !nzchar(trimws(v))] <- NA; v }
+  b <- id(x[[between]])
+  a <- if (is.null(across)) paste0("row", seq_len(nrow(x))) else id(x[[across]])
+  X <- matrix(vapply(x[items], zapNum, numeric(nrow(x))), ncol = length(items),
+              dimnames = list(NULL, items))
+  X[!is.finite(X)] <- NA
+
+  # As in betweenR(): only targets rated by two or more different sources
+  keep <- !is.na(a) & !is.na(b) & rowSums(!is.na(X)) > 0
+  X <- X[keep, , drop = FALSE]; a <- a[keep]; b <- b[keep]
+  first <- !duplicated(paste(match(b, unique(b)), match(a, unique(a))))
+  rep2 <- b %in% b[first][duplicated(b[first])]
+  X <- X[rep2, , drop = FALSE]
+  a <- match(a[rep2], unique(a[rep2])); b <- match(b[rep2], unique(b[rep2]))
+  G <- length(unique(b))
+  if (G < 10 * folds)
+    stop("Cross-validation with ", folds, " folds needs at least ", 10 * folds,
+         " targets rated more than once; there are ", G, ".", call. = FALSE)
+  flat <- apply(X, 2, function(v) !isTRUE(stats::sd(v, na.rm = TRUE) > 0))
+  if (any(flat)) stop("No variance in: ", paste(items[flat], collapse = ", "), call. = FALSE)
+  list(X = X, a = a, b = b, crossed = !is.null(across))
 }
 
 # Means and SDs of the training rows, covariances across and within raters, and a

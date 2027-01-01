@@ -1,5 +1,12 @@
 # fancyr 0.1.0
 
+## Choosing items
+
+* New `nFKitems()`: puts items in order by how much each adds to `nFK()`, and
+  finds the best set of a given `size`, for surveys with limited space. Given the
+  ratings, it also shows what the choice is worth in targets not used to make it,
+  and it lists the best substitute for each chosen item.
+
 ## The limit for one outcome
 
 * New `predictionLimit()`: the highest R-squared to expect when one person's

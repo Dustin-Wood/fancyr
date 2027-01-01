@@ -109,7 +109,8 @@
 #'   \item \emph{Choosing items.} Of two sets of the same length, the one with
 #'     the higher \code{nFK} leaves more room for prediction. An item that
 #'     hardly raises \code{nFK} is one that people don't agree on, or one that
-#'     repeats what other items convey.
+#'     repeats what other items convey. \code{\link{nFKitems}} finds the best set
+#'     of a given size.
 #'   \item \emph{Deciding how many scores to report.} Twenty items with
 #'     \code{nFK} = 3 don't support twenty separate conclusions about a person.
 #'     With \code{rotate = "varimax"}, \code{r2} shows how dependable each
@@ -257,7 +258,8 @@
 #' Using retest-adjusted correlations as indicators of the semantic similarity
 #' of items. \emph{Journal of Personality and Social Psychology, 125}(2),
 #' 437--454. \doi{10.1037/pspp0000441}
-#' @seealso \code{\link{predictionLimit}} for how well the items could predict
+#' @seealso \code{\link{nFKitems}} for choosing items;
+#'   \code{\link{predictionLimit}} for how well the items could predict
 #'   one outcome; \code{\link{avgLagR}} and \code{\link{betweenR}} for the input
 #'   matrix.
 #' @examples
