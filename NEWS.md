@@ -1,12 +1,22 @@
 # fancyr 0.1.0
 
+## Peer ratings of personality traits
+
+* New dataset `peerRatings`: 952 ratings of 461 university students by 355
+  other students on 57 traits, for use with `betweenR()` and `nFK()`.
+* The nFK vignette now uses these ratings in its section on prediction from
+  raters, in place of made-up values.
+* The vignette and `?nFK` now open with what the name stands for, the number of
+  orthogonal factors measured by a set of K items, and with why reliability
+  limits prediction.
+
 ## Correlations across different ratings of the same target
 
 * New `betweenR()`: from a long file of ratings, how one rater's rating of a
   target on one item correlates with a *different* rater's rating of it on
   another, with ICCs on the diagonal, standard errors and tests.
-* `k` adds `$r_k`, the correlations to expect between averages of `k` ratings
-  and new averages of `k` ratings by other raters: the Spearman-Brown formula,
+* `n_raters` adds `$r_avg`, the correlations to expect between averages over
+  that many raters and new averages over as many other raters: the Spearman-Brown formula,
   extended to pairs of items.
 * `?nFK` now leads with what the number is for: how well a set of items could
   predict outcomes from one rater's ratings, or from answers given some time

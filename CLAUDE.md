@@ -37,7 +37,7 @@ All functions live in `R/` as individual files (one function per file, named to 
 
 **Correlational analyses:** `ccor()` (Cohen/scale-center correlations), `avgLagR()` (reliability-adjusted lag correlations), `avgRep()` (average replication reliability), `longR()` (long-form correlations), `phatd()`
 
-**Between matrix (long-format ratings):** `betweenR()` (class `fancyBetween`; how one rater's rating of a target on x correlates with a different rater's rating of it on y, ICCs on the diagonal). Closed-form pair sums rather than lavaan/lme4, with a two-way jackknife over `between` and `across` units (engine: `betweenEst()`). `k =` adds `$r_k`, expected correlations between averages over separate panels of k raters (`newPanelR()`). Checks: `dev/validate_between.R` (add `sim` for coverage).
+**Between matrix (long-format ratings):** `betweenR()` (class `fancyBetween`; how one rater's rating of a target on x correlates with a different rater's rating of it on y, ICCs on the diagonal). Closed-form pair sums rather than lavaan/lme4, with a two-way jackknife over `between` and `across` units (engine: `betweenEst()`). `n_raters =` adds `$r_avg`, expected correlations between averages over separate panels of that many raters (`newPanelR()`). Checks: `dev/validate_between.R` (add `sim` for coverage).
 
 **Clustering & profiles:** `voiClusters()` / `voiClusters2()` (validity-relevant item clusters), `reflectedClusters()` / `reflectedRs()` (clusters with reflected items), `profileAnalysis()` (normative and distinctive profile correlations)
 
@@ -48,6 +48,8 @@ All functions live in `R/` as individual files (one function per file, named to 
 **Cross-lagged (two-wave, X measured at both waves):** `crossLagPaths()` (class `fancyCrossLag`; selection `X2 ~ Y1`, change `Y2 ~ X1`, co-change `Y2 ~~ X2` left undecomposed, plus both stability decompositions) on the spec from `crossLagModel()`. Same engine as above; the spec's `extract` has an `outcome` column (`Y`/`X`) so `fitModel()` takes shares per total. `X` is a base name; `reliability` accepts that base name for both waves. Shared display helpers (`decompCells()`, `decompBars()`, `effectsScatter()`, `poolPaths()`) live in `R/stability-methods.R`. Checks: `dev/validate_crosslag.R`.
 
 Data for both: `powerTraits` (real data from Wood & Harms, 2017; built by `data-raw/powerTraits.R`, a local file that is not on GitHub, from a cleaned file kept outside the package, whose cleaning script and decisions log live with the raw data, outside the repository). Vignette: `vignettes/traits-and-power.Rmd`.
+
+`peerRatings` (real peer ratings, one row per rater and target, 57 traits; built by the local `data-raw/peerRatings.R`, decisions in `data-raw/peerRatings-decisions.md`) serves `betweenR()` and the raters sections of `test_nFK.Rmd` and `nFK_technical.Rmd`.
 
 The package ships **no simulated data** (the user's rule): examples, vignettes and bundled datasets use real data only. Simulation is fine in `dev/` (build-ignored) for validation.
 

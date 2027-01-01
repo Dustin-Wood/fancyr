@@ -105,7 +105,7 @@ over_time <- c(
   "later standing predicted below the limit"      = sumR2(f2) < res$nFK,
   "worked example in ?nFK (.76, .84)"             =
     all(round(c(sqrt(.85) * s, sqrt(.70)), 2) == c(.76, .84)),
-  "$r_k gives the limit for averages of k raters" = {
+  "$r_avg gives the limit for averages of several raters" = {
     k <- 3; Bk <- B; diag(Bk) <- diag(B) + (1 - diag(B)) / k
     abs(nFK(newPanelR(B, k))$nFK - sum(diag(solve(Bk, B)))) < .005 })
 cat(sprintf("  %-45s %s\n", names(over_time), ifelse(over_time, "PASS", "FAIL")), sep = "")

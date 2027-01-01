@@ -132,21 +132,21 @@ d <- simRatings(data.frame(t = rep(1:n, each = 2 * kk), r = seq_len(2 * kk * n))
 panel <- rep(rep(1:2, each = kk), n)          # every rater rates every item
 m1 <- rowsum(d[panel == 1, items], d$t[panel == 1])
 m2 <- rowsum(d[panel == 2, items], d$t[panel == 2])
-fk <- betweenR(d[d$t <= 4000, ], items, "t", k = kk)
+fk <- betweenR(d[d$t <= 4000, ], items, "t", n_raters = kk)
 expected <- kk * ST / sqrt(outer(1 + (kk - 1) * diag(ST), 1 + (kk - 1) * diag(ST)))
 check("simulated new panels correlate as the formula says", max(abs(cor(m1, m2) - expected)) < .025)
 check("within one panel, averages correlate more", cor(m1)[1, 2] > expected[1, 2] + .05)
 ok <- fk$items$icc > 0
-check("$r_k recovers it from single ratings", max(abs(fk$r_k - expected)[1:3, 1:3]) < .05)
-check("$items and $pairs match $r_k", all.equal(fk$items$icc_k[ok], unname(diag(fk$r_k))[ok]) &&
-        all.equal(fk$pairs$r_k[1], fk$r_k[1, 2]) && all(fk$items$k == kk))
+check("$r_avg recovers it from single ratings", max(abs(fk$r_avg - expected)[1:3, 1:3]) < .05)
+check("$items and $pairs match $r_avg", all.equal(fk$items$icc_avg[ok], unname(diag(fk$r_avg))[ok]) &&
+        all.equal(fk$pairs$r_avg[1], fk$r_avg[1, 2]) && all(fk$items$n_raters == kk))
 s3 <- items[1:3]; d4 <- d[d$t <= 500, ]
 f0 <- betweenR(d4, s3, "t")
-check("k = 1 gives $r", max(abs(betweenR(d4, s3, "t", k = 1)$r_k - f0$r)) < 1e-12)
-fi <- betweenR(d4, s3, "t", k = Inf)
-check("k = Inf gives r_adj", all.equal(fi$pairs$r_k, fi$pairs$r_adj) && all.equal(fi$items$icc_k, rep(1, 3)))
-check("without k: no $r_k, k from the data", is.null(f0$r_k) && is.null(f0$pairs$r_k) &&
-        all.equal(f0$items$k, rep(6, 3)))
+check("n_raters = 1 gives $r", max(abs(betweenR(d4, s3, "t", n_raters = 1)$r_avg - f0$r)) < 1e-12)
+fi <- betweenR(d4, s3, "t", n_raters = Inf)
+check("n_raters = Inf gives r_adj", all.equal(fi$pairs$r_avg, fi$pairs$r_adj) && all.equal(fi$items$icc_avg, rep(1, 3)))
+check("without n_raters: no $r_avg, number from the data", is.null(f0$r_avg) && is.null(f0$pairs$r_avg) &&
+        all.equal(f0$items$n_raters, rep(6, 3)))
 check("worked example in ?betweenR", all(round(
   newPanelR(matrix(c(.3, .2, .2, .3), 2), 3)[1, ], 2) == c(.56, .38)))
 neg <- newPanelR(matrix(c(-.02, .01, .01, .3), 2), 5)
@@ -154,8 +154,8 @@ check("ICC below zero gives NA", identical(is.na(neg), matrix(c(TRUE, TRUE, TRUE
 cr <- simRatings(expand.grid(t = 1:n, r = 1:(2 * kk)))   # one panel rates all targets
 c1 <- rowsum(cr[cr$r <= kk, items], cr$t[cr$r <= kk]); c2 <- rowsum(cr[cr$r > kk, items], cr$t[cr$r > kk])
 check("leniency drops out when a panel rates everyone", all(diag(cor(c1, c2))[1:3] > diag(expected)[1:3] + .01))
-check("bad k", all(sapply(list(0, NA, "a", 1:2), function(k) errs(betweenR(d4, s3, "t", k = k)))))
-check("prints with k", any(grepl("r_k", capture.output(print(betweenR(d4, s3, "t", k = 3))))))
+check("bad n_raters", all(sapply(list(0, NA, "a", 1:2), function(k) errs(betweenR(d4, s3, "t", n_raters = k)))))
+check("prints with n_raters", any(grepl("r_avg", capture.output(print(betweenR(d4, s3, "t", n_raters = 3))))))
 
 cat("\n5. Input handling\n")
 d <- simRatings(expand.grid(t = 1:40, r = 1:20))

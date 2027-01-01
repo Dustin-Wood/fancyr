@@ -1505,8 +1505,25 @@ predict?</h1>
 across a range of <a href="nFK_technical.html#other-statistics-for-indexing-the-effective-number-of-factors-or-variables-in-a-set">example
 matrices</a> and in <a href="nFK_technical.html#uniform-correlation-sweeps">plots across
 reliabilities, correlations and numbers of items</a>.</em></p>
-<p>Before collecting a single outcome, you can estimate how well a set
-of ratings could ever predict one. <code>nFK</code> does this for two
+<p><strong>nFK</strong> is the <strong>n</strong>umber of orthogonal
+<strong>F</strong>actors measured by a set of <strong>K</strong> items.
+It is an <em>effective</em> number: each factor counts in proportion to
+how reliably the items measure it. A factor measured perfectly counts as
+1, and a factor measured with a reliability of .60 counts as .60. Twenty
+items with nFK = 2.5 measure as much as two and a half unrelated,
+perfectly measured factors would. The number is usually far below the
+number of items, because items partly repeat one another and none is
+perfectly reliable.</p>
+<p><strong>Why this limits prediction.</strong> Reliability limits
+validity. If a measure’s reliability is .60, then its ability to be
+predicted by other variables will accordingly have a limit of R² ≤ .60.
+The same holds for each factor that a set of items measures. So the
+number of distinct things the items measure reliably also limits the
+number of distinct things they can predict. For a single item, nFK is
+simply its reliability.</p>
+<p>Reliability here means how well ratings agree with other ratings of
+the same thing, made by a different rater or on a different occasion. It
+can be estimated before collecting a single outcome, and so can nFK. Two
 common situations:</p>
 <ul>
 <li><strong>Prediction from raters.</strong> A supervisor rates each
@@ -1516,16 +1533,18 @@ predict outcomes such as sales, promotion or turnover?</li>
 inventory today. How well could their answers predict how they are doing
 <em>a year from now</em>?</li>
 </ul>
-<p>The answer has the same form in both cases:</p>
+<p>The limit has the same form in both cases:</p>
 <blockquote>
 <p>Take any set of uncorrelated outcomes and predict each from the
 items. However many outcomes there are, their R² values can be expected
 to add up to at most <strong>nFK</strong>.</p>
 </blockquote>
-<p>If 20 items have nFK = 2.5, they can do no better than predicting two
-and a half uncorrelated outcomes perfectly, or five with R² = .50 each.
-Adding outcomes does not raise the total. Only better ratings, more
-raters, a shorter interval or different items can.</p>
+<p>With nFK = 2.5, the 20 items can do no better than predicting two
+uncorrelated outcomes perfectly and a third with R² = .50, or five with
+R² = .50 each. Adding outcomes does not raise the total. What can raise
+it is measuring more, or measuring it more reliably: averaging over
+several raters or occasions, predicting over a shorter interval, or
+adding items that cover something new.</p>
 <table>
 <colgroup>
 <col width="33%" />
@@ -1546,7 +1565,7 @@ raters, a shorter interval or different items can.</p>
 <td>People who answered the items twice</td>
 </tr>
 <tr class="even">
-<td><strong>Agreement is</strong></td>
+<td><strong>Reliability is the correlation</strong></td>
 <td>Between two raters (ICC)</td>
 <td>Between two occasions (retest correlation)</td>
 </tr>
@@ -1557,96 +1576,162 @@ raters, a shorter interval or different items can.</p>
 </tr>
 <tr class="even">
 <td><strong>It helps decide</strong></td>
-<td>How many raters to use</td>
+<td>How many raters to average over</td>
 <td>How far ahead to predict, when to reassess</td>
 </tr>
 </tbody>
 </table>
 <div id="prediction-from-raters" class="section level1">
 <h1>Prediction from raters</h1>
+<p><code>peerRatings</code> has real ratings to work with (Wortman &amp;
+Wood, 2011). Students in university dormitories were rated on 57 traits
+by other students, usually one to three per person. Most raters rated
+three people.</p>
 <div id="one-item" class="section level2">
 <h2>One item</h2>
-<p>Suppose two supervisors’ ratings of how <em>dependable</em> an
-employee is correlate .20. What they agree on is the employee’s
-reputation. The rest of each rating is specific to the supervisor who
-gave it, and can’t be related to anything else about the employee. One
-supervisor’s rating can therefore be expected to correlate at most √.20
-= .45 with any outcome, however important dependability is.</p>
-<p>Averaging over raters raises that limit:</p>
-<table>
-<caption>Highest correlation to expect between ratings of one item and
-any outcome.</caption>
+<pre class="r"><code>traits &lt;- c(&quot;dependablereliable&quot;, &quot;organizedefficient&quot;, &quot;kindheartedcaring&quot;, &quot;outgoingextraverted&quot;)
+fit &lt;- betweenR(peerRatings, traits, between = &quot;target&quot;, across = &quot;rater&quot;)</code></pre>
+<p><code>betweenR()</code> compares different raters of the same person.
+Two students’ ratings of how <em>dependable</em> someone is correlate
+0.23. What they agree on is the person’s reputation. The rest of each
+rating is specific to the student who gave it, and isn’t expected to be
+related to anything else about the person. One student’s rating can
+therefore be expected to correlate at most √0.23 = 0.48 with any
+outcome, however important dependability is.</p>
+<p>Averaging the ratings of several raters raises that limit, because
+what is specific to each rater tends to cancel out. The limit is also
+higher for traits that raters agree on more:</p>
+<table style="width:100%;">
+<caption>Highest correlation to expect between any outcome and one
+rater’s rating of a trait, or the average rating by several
+raters.</caption>
+<colgroup>
+<col width="14%" />
+<col width="32%" />
+<col width="8%" />
+<col width="14%" />
+<col width="14%" />
+<col width="15%" />
+</colgroup>
 <thead>
 <tr class="header">
+<th align="left">Trait</th>
 <th align="right">Agreement between two raters</th>
 <th align="right">1 rater</th>
-<th align="right">3 raters</th>
-<th align="right">5 raters</th>
-<th align="right">10 raters</th>
+<th align="right">Average of 3</th>
+<th align="right">Average of 5</th>
+<th align="right">Average of 10</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="right">0.10</td>
-<td align="right">0.32</td>
-<td align="right">0.50</td>
-<td align="right">0.60</td>
-<td align="right">0.73</td>
+<td align="left">Dependable</td>
+<td align="right">0.23</td>
+<td align="right">0.48</td>
+<td align="right">0.68</td>
+<td align="right">0.77</td>
+<td align="right">0.86</td>
 </tr>
 <tr class="even">
-<td align="right">0.20</td>
-<td align="right">0.45</td>
-<td align="right">0.65</td>
-<td align="right">0.75</td>
-<td align="right">0.85</td>
+<td align="left">Organized</td>
+<td align="right">0.38</td>
+<td align="right">0.61</td>
+<td align="right">0.80</td>
+<td align="right">0.87</td>
+<td align="right">0.93</td>
 </tr>
 <tr class="odd">
+<td align="left">Kind-hearted</td>
 <td align="right">0.30</td>
-<td align="right">0.55</td>
+<td align="right">0.54</td>
 <td align="right">0.75</td>
-<td align="right">0.83</td>
+<td align="right">0.82</td>
 <td align="right">0.90</td>
 </tr>
 <tr class="even">
-<td align="right">0.40</td>
-<td align="right">0.63</td>
-<td align="right">0.82</td>
-<td align="right">0.88</td>
-<td align="right">0.93</td>
+<td align="left">Outgoing</td>
+<td align="right">0.44</td>
+<td align="right">0.66</td>
+<td align="right">0.84</td>
+<td align="right">0.89</td>
+<td align="right">0.94</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div id="a-set-of-items" class="section level2">
 <h2>A set of items</h2>
-<p><code>nFK</code> extends the limit from one item to a set. The input
-holds the agreement between two raters on the diagonal. Off the diagonal
-is the correlation between one rater’s rating on one trait and a
-<em>different</em> rater’s rating on another. The values below are made
-up, but typical in size for ratings by acquaintances:</p>
-<pre class="r"><code>traits &lt;- c(&quot;dependable&quot;, &quot;organized&quot;, &quot;friendly&quot;, &quot;talkative&quot;)
-R &lt;- matrix(c(.20, .14, .05, .02,
-              .14, .25, .03, .02,
-              .05, .03, .25, .13,
-              .02, .02, .13, .35), 4, dimnames = list(traits, traits))
-nFK(R)$nFK</code></pre>
-<pre><code>#&gt; [1] 0.9901581</code></pre>
-<p>One rater’s judgments of these four traits can account for about one
-perfectly predicted outcome’s worth of variance, spread over however
-many outcomes there are. With your own data, in a file with one row per
-rating, the matrix comes from <code>betweenR()</code>:</p>
-<pre class="r"><code>fit &lt;- betweenR(ratings, traits, between = &quot;target&quot;, across = &quot;rater&quot;)
-nFK(fit$r)$nFK</code></pre>
-</div>
-<div id="how-many-raters-are-worth-having" class="section level2">
-<h2>How many raters are worth having?</h2>
-<p><code>betweenR(..., k = 3)$r_k</code> gives the matrix to expect for
-averages over three raters, and <code>nFK()</code> of that matrix gives
-their limit. For the four traits above:</p>
+<p><code>nFK</code> extends the limit from one item to a set. Its input
+is the matrix <code>betweenR()</code> returns as <code>$r</code>. The
+diagonal holds the agreement between two raters on the same trait. Off
+the diagonal is the correlation between one rater’s rating on one trait
+and a <em>different</em> rater’s rating on another:</p>
 <table>
 <thead>
 <tr class="header">
-<th align="right">Raters</th>
+<th align="left"></th>
+<th align="right">Dependable</th>
+<th align="right">Organized</th>
+<th align="right">Kind-hearted</th>
+<th align="right">Outgoing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Dependable</td>
+<td align="right">0.23</td>
+<td align="right">0.22</td>
+<td align="right">0.19</td>
+<td align="right">-0.04</td>
+</tr>
+<tr class="even">
+<td align="left">Organized</td>
+<td align="right">0.22</td>
+<td align="right">0.38</td>
+<td align="right">0.15</td>
+<td align="right">-0.04</td>
+</tr>
+<tr class="odd">
+<td align="left">Kind-hearted</td>
+<td align="right">0.19</td>
+<td align="right">0.15</td>
+<td align="right">0.30</td>
+<td align="right">0.09</td>
+</tr>
+<tr class="even">
+<td align="left">Outgoing</td>
+<td align="right">-0.04</td>
+<td align="right">-0.04</td>
+<td align="right">0.09</td>
+<td align="right">0.44</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>nFK(fit$r)$nFK</code></pre>
+<pre><code>#&gt; [1] 1.179006</code></pre>
+<p>One rater’s ratings of these four traits measure a little more than
+one factor’s worth of reputation. They can therefore account for at most
+a little more than one perfectly predicted outcome’s worth of variance,
+spread over however many outcomes there are. If the traits were
+unrelated, nFK would be the sum of the diagonal, 1.34. It is lower
+because <em>dependable</em>, <em>organized</em> and
+<em>kind-hearted</em> partly repeat one another: people seen as one by
+one rater tend to be seen as the others by another. <em>Outgoing</em> is
+nearly unrelated to the other three.</p>
+</div>
+<div id="how-many-raters-are-worth-averaging" class="section level2">
+<h2>How many raters are worth averaging?</h2>
+<p><code>betweenR(..., n_raters = 3)$r_avg</code> gives the matrix to
+expect when the ratings of three raters are averaged, and
+<code>nFK()</code> of that matrix gives the limit for those averages.
+For the four traits above:</p>
+<pre class="r"><code>raters &lt;- c(1, 2, 3, 5, 10)
+vals &lt;- sapply(raters, function(n)
+  nFK(betweenR(peerRatings, traits, between = &quot;target&quot;, across = &quot;rater&quot;, n_raters = n)$r_avg)$nFK)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">Raters averaged</th>
 <th align="right">nFK (at most 4)</th>
 <th align="right">Gain per added rater</th>
 </tr>
@@ -1654,33 +1739,36 @@ their limit. For the four traits above:</p>
 <tbody>
 <tr class="odd">
 <td align="right">1</td>
-<td align="right">0.99</td>
+<td align="right">1.18</td>
 <td align="right"></td>
 </tr>
 <tr class="even">
 <td align="right">2</td>
-<td align="right">1.53</td>
-<td align="right">0.54</td>
+<td align="right">1.68</td>
+<td align="right">0.50</td>
 </tr>
 <tr class="odd">
 <td align="right">3</td>
-<td align="right">1.88</td>
-<td align="right">0.35</td>
+<td align="right">1.98</td>
+<td align="right">0.30</td>
 </tr>
 <tr class="even">
 <td align="right">5</td>
 <td align="right">2.33</td>
-<td align="right">0.22</td>
+<td align="right">0.18</td>
 </tr>
 <tr class="odd">
 <td align="right">10</td>
-<td align="right">2.88</td>
-<td align="right">0.11</td>
+<td align="right">2.77</td>
+<td align="right">0.09</td>
 </tr>
 </tbody>
 </table>
-<p>The second and third raters add far more than the ninth and tenth. A
-table like this can be set against what each rater costs.</p>
+<p>Adding a second and third rater to the average helps far more than
+adding a ninth and tenth. A table like this can be set against what each
+rater costs. Most people in this file had only one to three raters. That
+affects how precise the estimates are, but the table can still show what
+to expect from averaging more.</p>
 </div>
 <div id="which-outcomes-count" class="section level2">
 <h2>Which outcomes count?</h2>
@@ -1849,11 +1937,13 @@ to it did not hold up well over the year.</p>
 </div>
 <div id="how-far-ahead" class="section level2">
 <h2>How far ahead?</h2>
-<p><em>m</em> is the forecast interval, so nFK is always “nFK over a
-month” or “nFK over a year,” and the retest behind it should span the
-same time as the prediction. With retests over several intervals, nFK
-can be compared across them. A steep drop between a month and a year
-means that people should be reassessed before decisions a year out.</p>
+<p><em>m</em> is the forecast interval (it can be estimated as the mean
+interval separating the first and second ratings across all raters), so
+nFK is always “nFK over a month” or “nFK over a year,” and the retest
+behind it should span the same time as the prediction. With retests over
+several intervals, nFK can be compared across them. A steep drop between
+a month and a year means that people should be reassessed before
+decisions a year out.</p>
 </div>
 <div id="which-outcomes-count-1" class="section level2">
 <h2>Which outcomes count?</h2>
@@ -1878,14 +1968,18 @@ measured on the same day as the first answers.</p>
 <div id="reading-the-number" class="section level1">
 <h1>Reading the number</h1>
 <ul>
+<li><strong>It counts factors by how reliably they are measured, not how
+many there are.</strong> Four unrelated items reflect four different
+things. If each has a reliability of .30, nFK is 4 × .30 = 1.2, not
+4.</li>
 <li><strong>It is a limit, not a forecast.</strong> Outcomes reach it
 only if they depend on nothing but what the items measure
 dependably.</li>
 <li><strong>It limits the total, not one outcome.</strong> An nFK of 3
 says little about a single outcome, whose R² can’t exceed 1 anyway. For
-one item, use the square root of its agreement. For one outcome
-predicted from the whole set, the limit is usually close to the largest
-value in <code>nFK()$r2</code>.</li>
+one item, the limit on the correlation is the square root of its
+reliability. For one outcome predicted from the whole set, the limit on
+R² is usually close to the largest value in <code>nFK()$r2</code>.</li>
 <li><strong>Correlated outcomes share what is predicted.</strong> Count
 for each only the part not shared with those already counted.</li>
 <li><strong>Each item is taken to come from a different rater or
@@ -1903,14 +1997,18 @@ an nFK above zero.</li>
 <h1>How it works</h1>
 <p>nFK compares the agreement observed for each item with the most there
 could be, a correlation of 1. Call the input <span class="math inline">\(R\)</span>, and the same matrix with 1s on the
-diagonal <span class="math inline">\(O\)</span>. Then, for <span class="math inline">\(p\)</span> items,</p>
+diagonal <span class="math inline">\(O\)</span>. Then, for <span class="math inline">\(K\)</span> items,</p>
 <p><span class="math display">\[\mathrm{nFK} \;=\; \mathrm{tr}(O^{-1}R)
-\;=\; p \;-\; \sum_{j=1}^{p} (1 - r_{jj})\,\mathrm{VIF}_j .\]</span></p>
-<p>Start with one dimension per item. Then subtract each item’s
-<em>shortfall</em> from perfect agreement, multiplied by its variance
-inflation factor: 1 if the item is unrelated to the others, and larger
-the more it repeats them. (<code>nFK()</code> also handles matrices for
-which this formula breaks down.) Some four-item examples:</p>
+\;=\; K \;-\; \sum_{k=1}^{K} (1 - r_{kk})\,\mathrm{VIF}_k ,\]</span></p>
+<p>where <span class="math inline">\(k\)</span> stands for each item in
+turn, from 1 to <span class="math inline">\(K\)</span>, and <span class="math inline">\(r_{kk}\)</span> is its agreement, on the
+diagonal.</p>
+<p>Start with one factor per item, the most there could be. Then
+subtract each item’s <em>shortfall</em> from perfect agreement,
+multiplied by its variance inflation factor: 1 if the item is unrelated
+to the others, and larger the more it repeats them. (<code>nFK()</code>
+also handles matrices for which this formula breaks down.) Some
+four-item examples:</p>
 <table class="table table-condensed">
 <thead>
 <tr>
@@ -1946,7 +2044,7 @@ Unrelated items, perfect agreement
 4.00
 </td>
 <td style="text-align:left;">
-One dimension per item
+One factor per item
 </td>
 </tr>
 <tr>
@@ -2014,7 +2112,7 @@ Related items, high agreement
 2.97
 </td>
 <td style="text-align:left;">
-One strong dimension and three weaker ones
+One strong factor and three weaker ones
 </td>
 </tr>
 <tr>
@@ -2031,7 +2129,7 @@ Near-duplicates
 1.08
 </td>
 <td style="text-align:left;">
-Hardly more than one dimension
+Hardly more than one factor
 </td>
 </tr>
 <tr>
@@ -2048,7 +2146,7 @@ A plain correlation matrix
 4.00
 </td>
 <td style="text-align:left;">
-Always <em>p</em>: agreement was never observed
+Always <em>K</em>: agreement was never observed
 </td>
 </tr>
 </tbody>
@@ -2058,12 +2156,12 @@ matrix has 1s on its diagonal because each item is correlated with
 itself, not because anyone agreed. The diagonal has to be observed,
 across the same raters or the same interval as the correlations beside
 it.</p>
-<div id="which-dimensions" class="section level2">
-<h2>Which dimensions?</h2>
-<p>nFK is also the number of factors the items measure, each weighted by
-how dependably it is recovered. <code>nFK()</code> returns those weights
-in <code>r2</code>. With <code>rotate = &quot;varimax&quot;</code> they describe
-rotated factors, while the total stays the same:</p>
+<div id="which-factors" class="section level2">
+<h2>Which factors?</h2>
+<p>nFK adds up the reliabilities of the factors the items measure.
+<code>nFK()</code> returns them one by one in <code>r2</code>. With
+<code>rotate = &quot;varimax&quot;</code> they describe rotated factors, while the
+total stays the same:</p>
 <pre class="r"><code>twelve &lt;- c(&quot;Extraverted&quot;, &quot;Talkative&quot;, &quot;Quiet&quot;, &quot;Organized&quot;, &quot;Neat&quot;, &quot;Thorough&quot;,
             &quot;Kind&quot;, &quot;Warm&quot;, &quot;Sympathetic&quot;, &quot;Anxious&quot;, &quot;Moody&quot;, &quot;Irritable&quot;)
 out &lt;- nFK(avgLagR(T1[twelve], T2[twelve]), rotate = &quot;varimax&quot;)
@@ -2075,7 +2173,7 @@ out$nFK</code></pre>
 <tr class="header">
 <th align="left">Factor</th>
 <th align="left">Highest loadings</th>
-<th align="right">r2</th>
+<th align="right">Reliability (r2)</th>
 </tr>
 </thead>
 <tbody>
@@ -2127,6 +2225,8 @@ time. <em>Personality and Social Psychology Bulletin, 43</em>(1),
 (2023). Using retest-adjusted correlations as indicators of the semantic
 similarity of items. <em>Journal of Personality and Social Psychology,
 125</em>(2), 437–454. <a href="https://doi.org/10.1037/pspp0000441" class="uri">https://doi.org/10.1037/pspp0000441</a></p>
+<p>Wortman, J., &amp; Wood, D. (2011). The personality traits of liked
+people. <em>Journal of Research in Personality, 45</em>(6), 519–528.</p>
 </div>
 
 

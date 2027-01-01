@@ -18,9 +18,10 @@ devtools::install_github("Dustin-Wood/fancyr")
 
 ## Vignettes
 
-- [nFK Reference Cases](https://dustin-wood.github.io/fancyr/test_nFK.html) —
-  worked examples and reference cases for `nFK()` (number of orthogonal factors
-  in a set).
+- [nFK: how well could these items predict?](https://dustin-wood.github.io/fancyr/test_nFK.html) —
+  what `nFK()`, the effective number of orthogonal factors measured by a set of
+  items, says about prediction, with
+  [technical notes and reference cases](https://dustin-wood.github.io/fancyr/nFK_technical.html).
 
 ## License
 

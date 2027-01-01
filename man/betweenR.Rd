@@ -15,7 +15,7 @@ betweenR(
   p_adjust = "BH",
   drop_self = FALSE,
   posdef = FALSE,
-  k = NULL
+  n_raters = NULL
 )
 
 \method{print}{fancyBetween}(x, digits = 2, n = 10, ...)
@@ -55,10 +55,10 @@ semi-definite matrix (\code{\link[Matrix]{nearPD}}), keeping the ICCs on
 the diagonal when all are positive. Defaults to \code{FALSE}. Tests always
 refer to the unsmoothed estimates.}
 
-\item{k}{Optional number of ratings to average over (1 or more). Adds
-\code{$r_k}, the correlations expected between averages of \code{k}
-ratings and new averages of \code{k} ratings by different sources; see
-\emph{Averages over k ratings}. \code{Inf} is allowed.}
+\item{n_raters}{Optional number of raters (or occasions) to average over, 1
+or more. Adds \code{$r_avg}, the correlations expected between averages of
+that many ratings and new averages of as many ratings by different sources;
+see \emph{Averages over several raters}. \code{Inf} is allowed.}
 
 \item{x}{A \code{fancyBetween} object.}
 
@@ -72,20 +72,20 @@ ratings and new averages of \code{k} ratings by different sources; see
 An object of class \code{fancyBetween}, a list with
 \describe{
   \item{\code{r}}{The between matrix, ICCs on the diagonal.}
-  \item{\code{r_k}}{Only if \code{k} is given: expected correlations between
-    averages of \code{k} ratings by different sources.}
+  \item{\code{r_avg}}{Only if \code{n_raters} is given: expected correlations
+    between averages of that many ratings by different sources.}
   \item{\code{se}, \code{p}}{Matrices of standard errors and unadjusted
     p-values.}
   \item{\code{items}}{One row per item: \code{icc}, \code{se},
     \code{ci.lower}, \code{ci.upper}, \code{t}, \code{p}, \code{p_adj},
-    \code{icc_k} (expected reliability of a unit's average over \code{k}
-    ratings by different sources), \code{k} (as given, otherwise the harmonic
+    \code{icc_avg} (expected reliability of a unit's average over
+    \code{n_raters} ratings by different sources), \code{n_raters} (as given, otherwise the harmonic
     mean number of ratings per unit), \code{n_rows}, \code{n_units}, and
     \code{n_repeated} (units with two or more ratings).}
   \item{\code{pairs}}{One row per pair of different items: \code{r}, its
     inference columns as above, and \code{r_adj}, the correlation relative
     to the two ICCs, \code{r / sqrt(icc1 * icc2)} (\code{NA} if either is
-    not positive; can exceed 1). With \code{k}, also \code{r_k}.}
+    not positive; can exceed 1). With \code{n_raters}, also \code{r_avg}.}
   \item{\code{within}}{The within matrix, on the same scale as \code{r}.}
   \item{\code{cov}}{A list of the unstandardized \code{between},
     \code{within}, and \code{total} covariance matrices.}
@@ -167,25 +167,25 @@ waves separately when the lag matters.
 raters don't agree on carry little weight. \code{cov2cor(fit$r)} would give
 them the same weight as the rest.
 }
-\section{Averages over k ratings}{
+\section{Averages over several raters}{
 
 The reliability of an average over three raters can be understood as its
 expected correlation with a new average, from three other raters sampled the
-same way. \code{$r_k} extends this to every pair of items: average one panel
-of \code{k} raters on \eqn{x} and a new panel of \code{k} on \eqn{y}, and
-correlate the two averages across targets. The expected value is
-\deqn{r_{xy(k)} = \frac{k\,r_{xy}}{\sqrt{[1 + (k - 1)\,r_{xx}]\,[1 + (k -
-1)\,r_{yy}]}}}{r_xy(k) = k r_xy / sqrt([1 + (k - 1) r_xx] [1 + (k - 1)
+same way. \code{$r_avg} extends this to every pair of items: average one panel
+of \eqn{n} raters (\code{n_raters}) on \eqn{x} and a new panel of \eqn{n} on
+\eqn{y}, and correlate the two averages across targets. The expected value is
+\deqn{r_{xy(n)} = \frac{n\,r_{xy}}{\sqrt{[1 + (n - 1)\,r_{xx}]\,[1 + (n -
+1)\,r_{yy}]}}}{r_xy(n) = n r_xy / sqrt([1 + (n - 1) r_xx] [1 + (n - 1)
 r_yy])}
 On the diagonal, where \eqn{x = y}, this is the Spearman-Brown formula. With
 ICCs of .30 and a correlation of .20, two panels of three should agree .56 on
-the same item and correlate .38 across the two items. \code{k = 1} gives
-\code{$r}, and \code{k = Inf} gives \code{r_adj}.
+the same item and correlate .38 across the two items. \code{n_raters = 1}
+gives \code{$r}, and \code{n_raters = Inf} gives \code{r_adj}.
 
 \strong{Raters who rate every item.} The formula holds whether or not each
 rater rates all items. A rater's general impression of a target ties
 together that rater's own answers, but \eqn{x} and \eqn{y} here come from
-different panels. For the same reason, \code{$r_k} is \emph{not} what to
+different panels. For the same reason, \code{$r_avg} is \emph{not} what to
 expect when correlating two columns of averages from one panel. Those
 correlations include what is specific to its raters, which usually makes
 them higher.
@@ -194,12 +194,12 @@ them higher.
 count as disagreement, which suits targets that each have their own raters.
 If one panel rates all targets, its leniency is the same for every target
 and doesn't affect the correlations, which will then be higher than
-\code{$r_k}. For occasions, the new set has to be spaced like the first, and
+\code{$r_avg}. For occasions, the new set has to be spaced like the first, and
 as far from it as the occasions in the data are from each other.
 
-Items with ICCs at or below zero are \code{NA} in \code{$r_k}. Items with
-ICCs just above zero give unstable values when \code{k} is large, which can
-exceed 1. No standard errors are given for \code{$r_k}.
+Items with ICCs at or below zero are \code{NA} in \code{$r_avg}. Items with
+ICCs just above zero give unstable values when \code{n_raters} is large, which can
+exceed 1. No standard errors are given for \code{$r_avg}.
 }
 
 \section{Double entry without the pairs}{
@@ -294,7 +294,7 @@ round(fit$r, 2)
 head(fit$pairs)
 
 # Averages over two occasions, correlated with averages over two new ones
-round(betweenR(long, items, between = "id", across = "wave", k = 2)$r_k, 2)
+round(betweenR(long, items, between = "id", across = "wave", n_raters = 2)$r_avg, 2)
 
 }
 \references{
@@ -326,6 +326,6 @@ Personality and Social Psychology, 99}(1), 174--190.
 \code{\link{allICCs}} for ICCs alone from \code{lme4};
   \code{\link{avgLagR}} for two waves in wide format; \code{\link{nFK}} for
   how well a set of items could predict outcomes from one rater's ratings
-  (pass it \code{$r}, not \code{$cov}) or from averages over \code{k}
-  raters (\code{$r_k}).
+  (pass it \code{$r}, not \code{$cov}) or from averages over several
+  raters (\code{$r_avg}).
 }

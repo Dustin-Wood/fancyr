@@ -2,7 +2,7 @@
 % Please edit documentation in R/nFK.R
 \name{nFK}
 \alias{nFK}
-\title{Number of Orthogonal Factors Measured by Set}
+\title{Number of Orthogonal Factors Measured by a Set of Items}
 \usage{
 nFK(rMat, rotate = "none")
 }
@@ -13,9 +13,9 @@ items off it. Both should come from the same measurement interval (Wood,
 Lowman, Armstrong, & Harms, 2023): retest correlations with cross-lagged
 correlations, as from \code{\link{avgLagR}}, or ICCs with correlations
 across different raters, as in the \code{$r} matrix from
-\code{\link{betweenR}} (\code{$r_k} for averages over \code{k} raters). Do
+\code{\link{betweenR}} (\code{$r_avg} for averages over several raters). Do
 not use covariances: the ceiling is 1 only on the correlation scale. Setting the diagonal to 1 puts every item at its
-ceiling and returns \code{nFK = p} for any full-rank matrix, however
+ceiling and returns \code{nFK = K} for any full-rank matrix, however
 strongly the items correlate; that is rarely the question being asked.
 Variable names must be unique and contain no spaces.}
 
@@ -41,9 +41,18 @@ A named list with:
 }
 }
 \description{
-How well could a set of items ever predict things about people? \code{nFK}
-estimates the limit from the ratings alone, before any outcome is measured.
-It answers this for two common situations:
+\code{nFK} is the \strong{n}umber of orthogonal \strong{F}actors measured by a
+set of \strong{K} items. It is an effective number: each factor counts in
+proportion to how reliably the items measure it, so a factor measured
+perfectly counts as 1 and one measured with a reliability of .60 counts as
+.60.
+
+Reliability limits validity: a measure with a reliability of .60 can be
+expected to reach at most \eqn{R^2} = .60 with any outcome. In the same way,
+the number of distinct things a set of items measures reliably limits the
+number of distinct things it can predict. \code{nFK} estimates that limit
+from the ratings alone, before any outcome is measured, for two common
+situations:
 \itemize{
   \item \strong{Prediction from raters.} A supervisor rates each employee on
     20 traits. How well could \emph{one} supervisor's ratings predict
@@ -55,13 +64,10 @@ It answers this for two common situations:
 In both, take any set of uncorrelated outcomes and predict each from the
 items. However many outcomes there are, their \eqn{R^2} values can be
 expected to add up to at most \code{nFK}:
-\deqn{\sum_d R^2_d \le \mathrm{nFK} \le p}{sum_d R^2_d <= nFK <= p}
-where \eqn{p} is the number of items. If 20 items have \code{nFK} = 2.5, they
-can do no better than predicting two and a half uncorrelated outcomes
-perfectly, or five with \eqn{R^2} = .50 each.
-
-\code{nFK} is also the effective number of orthogonal factors measured by the
-items, weighted by how reliably each factor is recovered.
+\deqn{\sum_d R^2_d \le \mathrm{nFK} \le K}{sum_d R^2_d <= nFK <= K}
+where \eqn{K} is the number of items. If 20 items have \code{nFK} = 2.5, they
+can do no better than predicting two uncorrelated outcomes perfectly and a
+third with \eqn{R^2} = .50, or five with \eqn{R^2} = .50 each.
 }
 \details{
 \strong{Prediction from raters.} Raters agree only partly, so one rater's
@@ -73,7 +79,7 @@ extends this limit from one item to a set.
 \itemize{
   \item \emph{Input:} \code{nFK(betweenR(...)$r)}, from targets rated by two
     or more raters each.
-  \item \emph{Would more raters help?} \code{nFK(betweenR(..., k = 3)$r_k)}
+  \item \emph{Would averaging over more raters help?} \code{nFK(betweenR(..., n_raters = 3)$r_avg)}
     gives the limit for averages over three raters. The gain over one rater
     can be weighed against the cost of two more.
   \item \emph{Which outcomes?} Any that describe the target and don't come
@@ -123,7 +129,7 @@ observed correlation of .30 is then 42\% of what was possible, not 30\%.
   \item \emph{Interpreting weak prediction.} Say that one rater's ratings of
     an item correlate .10 with an outcome, and the limit is .45. Averages over
     very many raters should then correlate .10/.45 = .22 with it. If that is
-    enough to be useful, add raters. If not, the item has little to do with
+    enough to be useful, average over more raters. If not, the item has little to do with
     the outcome, and other items are needed.
 }
 
@@ -133,7 +139,7 @@ observed correlation of .30 is then 42\% of what was possible, not 30\%.
     that depend on nothing but what the items measure dependably.
   \item \emph{It applies to the total.} One outcome can't have an \eqn{R^2}
     above 1, so \code{nFK} = 3 says little about it. For one item, use
-    \eqn{\sqrt{r_{jj}}}{sqrt(r_jj)}. For one outcome predicted from all items,
+    \eqn{\sqrt{r_{kk}}}{sqrt(r_kk)}. For one outcome predicted from all items,
     the limit is the reliability of the most reliable composite of the
     items, usually close to the largest value in \code{r2}.
   \item \emph{Outcomes that correlate} share some of what is predicted. Count
@@ -161,10 +167,10 @@ analysis) take every item to be at the ceiling already. When
 \eqn{\mathbf{R}}{R} has no negative eigenvalues and \eqn{\mathbf{O}}{O} is
 invertible,
 \deqn{\mathrm{nFK} = \mathrm{tr}(\mathbf{O}^{-1}\mathbf{R}) =
-p - \sum_j (1 - r_{jj})\,\mathrm{VIF}_j}{nFK = tr(O^-1 R) = p - sum_j (1 -
-r_jj) VIF_j}
-that is, the ceiling for \eqn{p} items, minus each item's shortfall from it
-(\eqn{1 - r_{jj}}{1 - r_jj}) times its variance inflation factor, which is 1
+K - \sum_k (1 - r_{kk})\,\mathrm{VIF}_k}{nFK = tr(O^-1 R) = K - sum_k (1 -
+r_kk) VIF_k}
+where \eqn{k} is each item in turn: the ceiling for \eqn{K} items, minus each
+item's shortfall from it (\eqn{1 - r_{kk}}{1 - r_kk}) times its variance inflation factor, which is 1
 for an item unrelated to the others and larger the more redundant it is. For
 two items with .30 on the diagonal that correlate .20, the sum of the items
 reaches (.30 + .20)/(1 + .20) = .42 of its ceiling and their difference
@@ -174,16 +180,16 @@ reaches (.30 + .20)/(1 + .20) = .42 of its ceiling and their difference
 ratings, average them over infinitely many interchangeable raters, and don't
 standardize again. What is specific to a rater averages out, and the
 covariances of these averages are \eqn{\mathbf{R}}{R}. A single rating of an
-item correlates \eqn{\sqrt{r_{jj}}}{sqrt(r_jj)} with its average. Predict any
-\eqn{p} uncorrelated variables that together carry all the information in the
+item correlates \eqn{\sqrt{r_{kk}}}{sqrt(r_kk)} with its average. Predict any
+\eqn{K} uncorrelated variables that together carry all the information in the
 averages, and the \eqn{R^2} values from single ratings add up to \code{nFK}.
 (The sum of \eqn{R}, in contrast, depends on which variables are chosen.) In
 the example above, an outcome that depends only on the sum of the two
 averages is predicted with \eqn{R^2} = .42, and one that depends only on
 their difference with \eqn{R^2} = .125. It follows that
 \itemize{
-  \item an item with \eqn{r_{jj}}{r_jj} near zero adds almost nothing, though
-    many such items can add up, and \eqn{r_{jj}}{r_jj} = .02 still allows a
+  \item an item with \eqn{r_{kk}}{r_kk} near zero adds almost nothing, though
+    many such items can add up, and \eqn{r_{kk}}{r_kk} = .02 still allows a
     correlation of .14 with an outcome;
   \item the number of raters in a sample affects how precisely \code{nFK} is
     estimated, not what it estimates;
@@ -191,18 +197,18 @@ their difference with \eqn{R^2} = .125. It follows that
     have. Two items with .30 on the diagonal give \code{nFK} = .60 if they
     are unrelated and .47 if their averages correlate .99. Nor does
     \code{cov2cor(rMat)} answer that: it gives every item the same weight,
-    however little raters agree on it, and returns \eqn{p}.
+    however little raters agree on it, and returns \eqn{K}.
 }
 
 \strong{For occasions: retest correlations of composites.} No average over
-infinitely many occasions is needed. Form any \eqn{p} composites of the items
+infinitely many occasions is needed. Form any \eqn{K} composites of the items
 that are uncorrelated under \eqn{\mathbf{O}}{O}, and correlate each with
 itself at the later occasion. These correlations add up to \code{nFK}.
 
 \strong{As a number of factors.}
-\deqn{\mathrm{nFK} = \sum_k \omega_{\max,k}}{nFK = sum_k omega_max,k}
-where \eqn{\omega_{\max,k}}{omega_max,k} (Bentler, 1968; Lord, 1958) is the
-reliability of the \eqn{k}-th of \eqn{p} uncorrelated composites of the
+\deqn{\mathrm{nFK} = \sum_f \omega_{\max,f}}{nFK = sum_f omega_max,f}
+where \eqn{\omega_{\max,f}}{omega_max,f} (Bentler, 1968; Lord, 1958) is the
+reliability of the \eqn{f}-th of \eqn{K} uncorrelated composites of the
 items, each as reliable as possible given those before it. When items
 measuring a factor are tau-equivalent (uniform loadings, uniform
 within-cluster correlation), \eqn{\omega_{\max}}{omega_max} collapses to
@@ -212,29 +218,29 @@ Cronbach's \eqn{\alpha}, and for symmetric scales further to Spearman-Brown.
 \section{Special cases and method}{
 
 \itemize{
-  \item \emph{\eqn{p} orthogonal items, each at reliability \eqn{\rho}}:
-    \eqn{\mathrm{nFK} = p \rho}.
-  \item \emph{One factor measured by \eqn{k} tau-equivalent items at
+  \item \emph{\eqn{K} orthogonal items, each at reliability \eqn{\rho}}:
+    \eqn{\mathrm{nFK} = K \rho}.
+  \item \emph{One factor measured by \eqn{K} tau-equivalent items at
     within-cluster correlation \eqn{r}, diagonal \eqn{= r}}:
-    \eqn{\mathrm{nFK} = \mathrm{SB}(k, r) = k r / (1 + (k-1) r)}.
+    \eqn{\mathrm{nFK} = \mathrm{SB}(K, r) = K r / (1 + (K-1) r)}.
   \item \emph{Rank-deficient matrices}: components with zero loadings
     contribute zero, so the matrix rank is the upper bound on \code{nFK}.
 }
 
 \strong{Method.} Eigendecompose \code{rMat} to get loadings \eqn{\mathbf{L}
-= \mathbf{V} \mathbf{D}^{1/2}}; optionally rotate. Form the \eqn{2p \times
-2p} joint matrix
+= \mathbf{V} \mathbf{D}^{1/2}}; optionally rotate. Form the \eqn{2K \times
+2K} joint matrix
 \deqn{\mathbf{B} = \begin{bmatrix} \mathbf{R} & \mathbf{L} \\
 \mathbf{L}' & \mathbf{0} \end{bmatrix},}
 fix \eqn{\mathrm{diag}(\mathbf{B}) = 1}, and smooth to the nearest
 correlation matrix via \code{Matrix::nearPD()} (Higham, 2002). The joint
 matrix is rank-deficient by construction (components are exact linear
-combinations of items), and this smoothing is what drives \eqn{R^2_k} below
+combinations of items), and this smoothing is what drives \eqn{R^2_f} below
 1 in collinear cases. From the smoothed item block \eqn{\mathbf{R}_{xx}}
-and item-component block \eqn{\mathbf{L}^*}, compute the OLS \eqn{R^2_k =
-\mathbf{L}^{*\prime}_{\cdot k} \mathbf{R}_{xx}^{-1} \mathbf{L}^*_{\cdot k}};
-\code{nFK} is their sum. Without rotation, each \eqn{R^2_k} equals
-\eqn{\omega_{\max,k}} when all items have the same value on the diagonal.
+and item-component block \eqn{\mathbf{L}^*}, compute the OLS \eqn{R^2_f =
+\mathbf{L}^{*\prime}_{\cdot f} \mathbf{R}_{xx}^{-1} \mathbf{L}^*_{\cdot f}};
+\code{nFK} is their sum. Without rotation, each \eqn{R^2_f} equals
+\eqn{\omega_{\max,f}} when all items have the same value on the diagonal.
 Otherwise the two can differ for single components, but not in total.
 }
 
@@ -257,12 +263,14 @@ limit <- sqrt(diag(avgLagR(T1[traits], T2[traits])))
 observed <- cor(T1[traits], T2$power, use = "pairwise")[, 1]
 round(cbind(observed, limit), 2)
 
-# Prediction from raters, for a long file with one row per rating:
-\dontrun{
-nFK(betweenR(ratings, items, between = "target", across = "rater")$r)$nFK
-# averages over three raters
-nFK(betweenR(ratings, items, between = "target", across = "rater", k = 3)$r_k)$nFK
-}
+# Prediction from raters, from a long file with one row per rating: ratings
+# by one rater, then averages over three raters
+items <- c("dependablereliable", "organizedefficient",
+           "kindheartedcaring", "outgoingextraverted")
+fit <- betweenR(peerRatings, items, between = "target", across = "rater",
+                n_raters = 3)
+nFK(fit$r)$nFK
+nFK(fit$r_avg)$nFK
 }
 \references{
 Bentler, P. M. (1968). Alpha-maximized factor analysis (alphamax): Its
