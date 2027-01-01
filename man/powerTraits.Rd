@@ -28,8 +28,8 @@ A list with four elements:
 }
 }
 \source{
-Collected by P. D. Harms and D. Wood. Built by
-  \code{data-raw/powerTraits.R} in the package source.
+Collected by P. D. Harms and D. Wood. The raw files are not
+  distributed with the package.
 }
 \usage{
 powerTraits

@@ -89,8 +89,8 @@
 #' \emph{Personality and Social Psychology Bulletin, 43}(1), 33--45.
 #' \doi{10.1177/0146167216675330}
 #'
-#' @source Collected by P. D. Harms and D. Wood. Built by
-#'   \code{data-raw/powerTraits.R} in the package source.
+#' @source Collected by P. D. Harms and D. Wood. The raw files are not
+#'   distributed with the package.
 #' @examples
 #' str(powerTraits, max.level = 1)
 #' table(powerTraits$people$org, powerTraits$people$linkageIssue)
