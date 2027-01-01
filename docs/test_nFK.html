@@ -1526,18 +1526,21 @@ the same thing, made by a different rater or on a different occasion. It
 can be estimated before collecting a single outcome, and so can nFK. Two
 common situations:</p>
 <ul>
-<li><strong>Prediction from raters.</strong> A supervisor rates each
-employee on 20 traits. How well could <em>one</em> supervisor’s ratings
-predict outcomes such as sales, promotion or turnover?</li>
+<li><strong>Prediction from raters.</strong> Employees are rated on 20
+traits, and raters agree only partly. How many distinct things about an
+employee come through in <em>a single rating</em> of each trait, and so
+how much could such ratings predict?</li>
 <li><strong>Prediction over time.</strong> Applicants complete an
-inventory today. How well could their answers predict how they are doing
-<em>a year from now</em>?</li>
+inventory today. How many distinct things do their answers still tell us
+about them <em>a year from now</em>, and so how much could they
+predict?</li>
 </ul>
 <p>The limit has the same form in both cases:</p>
 <blockquote>
 <p>Take any set of uncorrelated outcomes and predict each from the
-items. However many outcomes there are, their R² values can be expected
-to add up to at most <strong>nFK</strong>.</p>
+items, with each item answered by a different rater or on a different
+occasion. However many outcomes there are, their R² values can be
+expected to add up to at most <strong>nFK</strong>.</p>
 </blockquote>
 <p>With nFK = 2.5, the 20 items can do no better than predicting two
 uncorrelated outcomes perfectly and a third with R² = .50, or five with
@@ -1545,6 +1548,14 @@ R² = .50 each. Adding outcomes does not raise the total. What can raise
 it is measuring more, or measuring it more reliably: averaging over
 several raters or occasions, predicting over a shorter interval, or
 adding items that cover something new.</p>
+<p><strong>For an index made from one rater’s answers, use
+<code>predictionLimit()</code>.</strong> Usually one person answers all
+the items at once, and the answers are combined into an index. nFK
+doesn’t say how strongly that index can correlate with an outcome,
+because it leaves out what the answers share only because the same
+person gave them, such as a general impression.
+<code>predictionLimit()</code> includes it. The difference can be large,
+as the <a href="#a-set-of-items">raters example</a> below shows.</p>
 <table>
 <colgroup>
 <col width="33%" />
@@ -1709,15 +1720,26 @@ and a <em>different</em> rater’s rating on another:</p>
 </table>
 <pre class="r"><code>nFK(fit$r)$nFK</code></pre>
 <pre><code>#&gt; [1] 1.179006</code></pre>
-<p>One rater’s ratings of these four traits measure a little more than
-one factor’s worth of reputation. They can therefore account for at most
-a little more than one perfectly predicted outcome’s worth of variance,
-spread over however many outcomes there are. If the traits were
-unrelated, nFK would be the sum of the diagonal, 1.34. It is lower
-because <em>dependable</em>, <em>organized</em> and
+<p>A single rating of each of these four traits measures a little more
+than one factor’s worth of reputation. Such ratings can therefore
+account for at most a little more than one perfectly predicted outcome’s
+worth of variance, spread over however many outcomes there are. If the
+traits were unrelated, nFK would be the sum of the diagonal, 1.34. It is
+lower because <em>dependable</em>, <em>organized</em> and
 <em>kind-hearted</em> partly repeat one another: people seen as one by
 one rater tend to be seen as the others by another. <em>Outgoing</em> is
 nearly unrelated to the other three.</p>
+<p>This is not the limit for an index that combines one rater’s four
+ratings. Nor is the largest value in the <code>r2</code> that
+<code>nFK()</code> returns, since it supposes a different rater for each
+trait. For these four varied traits the two happen to be close: the
+largest <code>r2</code> is 0.50, and the best index from one rater can
+be expected to reach at most R² = 0.51. For five traits that are all
+about kindness, they are far apart: 0.61 against 0.35. One rater’s
+answers to similar questions mostly repeat the same general impression.
+Use <code>predictionLimit()</code> for an index; its help page also
+shows how to get the limit for an index you have already chosen, such as
+a simple average.</p>
 </div>
 <div id="how-many-raters-are-worth-averaging" class="section level2">
 <h2>How many raters are worth averaging?</h2>
@@ -1986,8 +2008,8 @@ when one person supplies all the answers, is a different question.
 for each only the part not shared with those already counted.</li>
 <li><strong>Each item is taken to come from a different rater or
 occasion.</strong> When one person supplies all the answers at once, the
-total often stays close to nFK but can be somewhat higher, and the limit
-for a single outcome can be clearly lower.</li>
+total often stays close to nFK but can be somewhat higher or lower, and
+the limit for a single outcome can be clearly lower.</li>
 <li><strong>It can run high in small samples.</strong> This happens with
 many items, few people and little agreement. A warning sign is agreement
 (the diagonal) that is small compared with its standard error, which
@@ -2216,7 +2238,7 @@ they measure six.</li>
 computation</a>, step by step.</li>
 </ul>
 <p><code>?nFK</code> has the full definition and assumptions. For the
-limit on predicting a single outcome, see
+limit on predicting a single outcome from an index, see
 <code>?predictionLimit</code>.</p>
 </div>
 <div id="references" class="section level1">

@@ -13,20 +13,32 @@
 #' from the ratings alone, before any outcome is measured, for two common
 #' situations:
 #' \itemize{
-#'   \item \strong{Prediction from raters.} A supervisor rates each employee on
-#'     20 traits. How well could \emph{one} supervisor's ratings predict
-#'     outcomes such as sales, promotion, or turnover?
+#'   \item \strong{Prediction from raters.} Employees are rated on 20 traits,
+#'     and raters agree only partly. How many distinct things about an employee
+#'     come through in \emph{a single rating} of each trait, and so how much
+#'     could such ratings predict?
 #'   \item \strong{Prediction over time.} Applicants complete an inventory
-#'     today. How well could their answers predict how they are doing \emph{a
-#'     year from now}?
+#'     today. How many distinct things do their answers still tell us about them
+#'     \emph{a year from now}, and so how much could they predict?
 #' }
 #' In both, take any set of uncorrelated outcomes and predict each from the
-#' items. However many outcomes there are, their \eqn{R^2} values can be
+#' items. If each item is answered by a different rater, or on a different
+#' occasion, then however many outcomes there are, their \eqn{R^2} values can be
 #' expected to add up to at most \code{nFK}:
 #' \deqn{\sum_d R^2_d \le \mathrm{nFK} \le K}{sum_d R^2_d <= nFK <= K}
 #' where \eqn{K} is the number of items. If 20 items have \code{nFK} = 2.5, they
 #' can do no better than predicting two uncorrelated outcomes perfectly and a
 #' third with \eqn{R^2} = .50, or five with \eqn{R^2} = .50 each.
+#'
+#' \strong{For an index made from one rater's answers, use
+#' \code{\link{predictionLimit}}.} Usually one person answers all the items at
+#' once, and the answers are combined into an index. How strongly can that index
+#' correlate with an outcome? \code{nFK} doesn't answer this, because it leaves
+#' out what the answers share only because the same person gave them, such as a
+#' general impression. Nor is the largest value in \code{r2} the limit for such
+#' an index. For five items about kindness in \code{\link{peerRatings}}, that
+#' value is .61, but the best index from one rater can be expected to reach at
+#' most \eqn{R^2} = .35.
 #' @param rMat Correlation matrix with each item's observed agreement with
 #'   itself on the diagonal (range 0 to 1), and correlations between different
 #'   items off it. Both should come from the same measurement interval (Wood,
@@ -123,8 +135,8 @@
 #'   \item \emph{Each item is taken to come from a different rater or occasion.}
 #'     When one person supplies all the answers at once, general impressions or
 #'     moods tie them together. The total often stays close to \code{nFK}, but
-#'     can be somewhat higher, and the limit for a single outcome can be clearly
-#'     lower.
+#'     can be somewhat higher or lower, and the limit for a single outcome can
+#'     be clearly lower.
 #'   \item \emph{It is an estimate.} \code{nFK} tends to be too high when there
 #'     are many items, few people, and little agreement. A warning sign is
 #'     agreement (the diagonal) that is small compared with its standard error,
@@ -221,7 +233,9 @@
 #'     after rotation if requested.}
 #'   \item{\code{r2}}{Named numeric vector: the \eqn{R^2} for predicting each
 #'     component from a single rating of each item, that is, how reliably the
-#'     component is recovered (see Details).}
+#'     component is recovered (see Details). Each item is taken to come from a
+#'     different rater or occasion, so these are not limits for an index made
+#'     from one rater's answers; see \code{\link{predictionLimit}}.}
 #'   \item{\code{nFK}}{The sum of \code{r2}: the most that the \eqn{R^2} values
 #'     of uncorrelated outcomes can be expected to add up to, or the effective
 #'     number of orthogonal factors.}
@@ -265,8 +279,9 @@
 #' observed <- cor(T1[traits], T2$power, use = "pairwise")[, 1]
 #' round(cbind(observed, limit), 2)
 #'
-#' # Prediction from raters, from a long file with one row per rating: ratings
-#' # by one rater, then averages over three raters
+#' # Prediction from raters, from a long file with one row per rating: a single
+#' # rating of each trait, then averages over three raters. (For an index made
+#' # from one rater's answers, see ?predictionLimit.)
 #' items <- c("dependablereliable", "organizedefficient",
 #'            "kindheartedcaring", "outgoingextraverted")
 #' fit <- betweenR(peerRatings, items, between = "target", across = "rater",

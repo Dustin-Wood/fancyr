@@ -23,14 +23,16 @@ two <- function(x) sprintf("%.2f", x)
 
 Reliability here means how well ratings agree with other ratings of the same thing, made by a different rater or on a different occasion. It can be estimated before collecting a single outcome, and so can nFK. Two common situations:
 
-- **Prediction from raters.** A supervisor rates each employee on 20 traits. How well could *one* supervisor's ratings predict outcomes such as sales, promotion or turnover?
-- **Prediction over time.** Applicants complete an inventory today. How well could their answers predict how they are doing *a year from now*?
+- **Prediction from raters.** Employees are rated on 20 traits, and raters agree only partly. How many distinct things about an employee come through in *a single rating* of each trait, and so how much could such ratings predict?
+- **Prediction over time.** Applicants complete an inventory today. How many distinct things do their answers still tell us about them *a year from now*, and so how much could they predict?
 
 The limit has the same form in both cases:
 
-> Take any set of uncorrelated outcomes and predict each from the items. However many outcomes there are, their R&sup2; values can be expected to add up to at most **nFK**.
+> Take any set of uncorrelated outcomes and predict each from the items, with each item answered by a different rater or on a different occasion. However many outcomes there are, their R&sup2; values can be expected to add up to at most **nFK**.
 
 With nFK = 2.5, the 20 items can do no better than predicting two uncorrelated outcomes perfectly and a third with R&sup2; = .50, or five with R&sup2; = .50 each. Adding outcomes does not raise the total. What can raise it is measuring more, or measuring it more reliably: averaging over several raters or occasions, predicting over a shorter interval, or adding items that cover something new.
+
+**For an index made from one rater's answers, use `predictionLimit()`.** Usually one person answers all the items at once, and the answers are combined into an index. nFK doesn't say how strongly that index can correlate with an outcome, because it leaves out what the answers share only because the same person gave them, such as a general impression. `predictionLimit()` includes it. The difference can be large, as the [raters example](#a-set-of-items) below shows.
 
 | | Prediction from raters | Prediction over time |
 |---|---|---|
@@ -78,7 +80,19 @@ kable(data.frame(short, matrix(two(fit$r), 4)), align = "lrrrr", col.names = c("
 nFK(fit$r)$nFK
 ```
 
-One rater's ratings of these four traits measure a little more than one factor's worth of reputation. They can therefore account for at most a little more than one perfectly predicted outcome's worth of variance, spread over however many outcomes there are. If the traits were unrelated, nFK would be the sum of the diagonal, `r two(sum(icc))`. It is lower because *dependable*, *organized* and *kind-hearted* partly repeat one another: people seen as one by one rater tend to be seen as the others by another. *Outgoing* is nearly unrelated to the other three.
+A single rating of each of these four traits measures a little more than one factor's worth of reputation. Such ratings can therefore account for at most a little more than one perfectly predicted outcome's worth of variance, spread over however many outcomes there are. If the traits were unrelated, nFK would be the sum of the diagonal, `r two(sum(icc))`. It is lower because *dependable*, *organized* and *kind-hearted* partly repeat one another: people seen as one by one rater tend to be seen as the others by another. *Outgoing* is nearly unrelated to the other three.
+
+```{r rater_index, include=FALSE}
+kind <- c("kindheartedcaring", "courteouspolite", "supportiveencouraging",
+          "thankfulgrateful", "truthfulhonest")
+one_index <- function(v) {
+  f <- betweenR(peerRatings, v, between = "target", across = "rater")
+  c(r2 = max(nFK(f$r)$r2), limit = predictionLimit(peerRatings, v, between = "target", across = "rater")$R2_fitted)
+}
+ix_kind <- one_index(kind); ix_four <- one_index(traits)
+```
+
+This is not the limit for an index that combines one rater's four ratings. Nor is the largest value in the `r2` that `nFK()` returns, since it supposes a different rater for each trait. For these four varied traits the two happen to be close: the largest `r2` is `r two(ix_four["r2"])`, and the best index from one rater can be expected to reach at most R&sup2; = `r two(ix_four["limit"])`. For five traits that are all about kindness, they are far apart: `r two(ix_kind["r2"])` against `r two(ix_kind["limit"])`. One rater's answers to similar questions mostly repeat the same general impression. Use `predictionLimit()` for an index; its help page also shows how to get the limit for an index you have already chosen, such as a simple average.
 
 ## How many raters are worth averaging?
 
@@ -178,7 +192,7 @@ The limit holds if the outcome is related to the later answers at least as stron
 - **It is a limit, not a forecast.** Outcomes reach it only if they depend on nothing but what the items measure dependably.
 - **It limits the total, not one outcome.** An nFK of 3 says little about a single outcome, whose R&sup2; can't exceed 1 anyway. For one item, the limit on the correlation is the square root of its reliability. How well the whole set could predict *one* outcome, when one person supplies all the answers, is a different question. `predictionLimit()` answers it, and `?predictionLimit` explains how the two differ.
 - **Correlated outcomes share what is predicted.** Count for each only the part not shared with those already counted.
-- **Each item is taken to come from a different rater or occasion.** When one person supplies all the answers at once, the total often stays close to nFK but can be somewhat higher, and the limit for a single outcome can be clearly lower.
+- **Each item is taken to come from a different rater or occasion.** When one person supplies all the answers at once, the total often stays close to nFK but can be somewhat higher or lower, and the limit for a single outcome can be clearly lower.
 - **It can run high in small samples.** This happens with many items, few people and little agreement. A warning sign is agreement (the diagonal) that is small compared with its standard error, which `betweenR()` reports. Items that nobody agrees on still give an nFK above zero.
 
 # How it works
@@ -238,7 +252,7 @@ The [technical notes](nFK_technical.html) are the companion to this page:
 - [Near-collinear items](nFK_technical.html#near-collinear-matrices-12-and-13): when items that correlate .99 measure one thing, and when they measure six.
 - [The computation](nFK_technical.html#how-nfk-is-computed), step by step.
 
-`?nFK` has the full definition and assumptions. For the limit on predicting a single outcome, see `?predictionLimit`.
+`?nFK` has the full definition and assumptions. For the limit on predicting a single outcome from an index, see `?predictionLimit`.
 
 # References
 

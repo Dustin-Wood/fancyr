@@ -34,7 +34,8 @@ variables, of the variable identifying what was rated (e.g.
 
 \item{total}{Only with a matrix: the ordinary correlation matrix of the
 items, from ratings made by the same rater or on the same occasion, with 1s
-on the diagonal.}
+on the diagonal. The 1s are the variances of the standardized answers; see
+Details.}
 
 \item{n_raters}{Number of raters (or occasions) whose ratings are averaged
 before predicting, each having answered every item. Defaults to 1.}
@@ -77,10 +78,12 @@ An object of class \code{predictionLimit}, a list with
 weights.
 }
 \description{
-Suppose one rater rates a target on \eqn{K} items, and the ratings are used
-together to predict one outcome, such as promotion. \code{predictionLimit}
-estimates the highest \eqn{R^2} that can be expected, whatever the outcome.
-It does the same for people who answer all the items on one occasion, when the
+A supervisor rates each employee on 20 traits, and the ratings are combined
+into an index to predict one outcome, such as sales, promotion, or turnover.
+How well could \emph{one} supervisor's ratings predict it?
+\code{predictionLimit} estimates the highest \eqn{R^2} that can be expected,
+whatever the outcome, when one rater answers each of \eqn{K} items once. It
+does the same for people who answer all the items on one occasion, when the
 outcome lies some time ahead. No outcome has to be measured.
 
 Given the ratings themselves, the limit is cross-validated, and there can be
@@ -98,20 +101,38 @@ within a rater and .29 across raters, with agreement of .30 each:
 \itemize{
   \item \emph{What two raters share:} add up all correlations across raters,
     .30 + .30 + .29 + .29 = 1.18.
-  \item \emph{All variation in one rater's score:} add up all correlations
-    within a rater, 1 + 1 + .70 + .70 = 3.40.
+  \item \emph{All variation in one rater's score:} add up the variances of
+    the two standardized answers and, twice, their covariance within a rater,
+    1 + 1 + .70 + .70 = 3.40.
   \item \emph{Agreement:} 1.18 / 3.40 = .35.
 }
 The items can also be weighted. The limit is the agreement for the weights
 that make it as high as possible. With \eqn{\mathbf{R}}{R} the correlations
-across raters, \eqn{\mathbf{S}}{S} those within a rater, and \eqn{w} the
-weights, it is
+across raters, \eqn{\mathbf{S}}{S} the variances and covariances of the
+standardized answers one rater gives, and \eqn{w} the weights, it is
 \deqn{\max_w \frac{w'\mathbf{R}w}{w'\mathbf{S}w}}{max over w of (w'Rw) / (w'Sw)}
 the largest eigenvalue of \eqn{\mathbf{S}^{-1}\mathbf{R}}{S^-1 R}.
 \code{nFK} uses the same ratio, with \eqn{\mathbf{R}}{R} in place of
 \eqn{\mathbf{S}}{S} except for the 1s on its diagonal (as if every item had a
 different rater), and adds up the values for \eqn{K} uncorrelated scores
 instead of keeping the largest.
+
+\strong{Why S has 1s on its diagonal.} They are not a claim that a rater asked
+again would give the same answer. An outcome is predicted from the answers
+actually given, so everything that went into those answers counts as
+variation in the score, including what was specific to that moment. The
+diagonal of \eqn{\mathbf{R}}{R} is different: it compares two separate ratings,
+so it has to be observed, across the same raters or interval as the
+correlations beside it.
+
+\strong{An index you have already chosen.} The limit is for the best weights.
+An index with other weights, such as a simple average, usually has a lower
+limit: the agreement between two raters' index scores. To get it, calculate
+the index and give it as the only item (see Examples). For a simple average of
+the five kindness items in \code{\link{peerRatings}}, \code{R2} is .31 and
+\code{r} is .56, so the index can be expected to correlate at most .56 with an
+outcome that doesn't come from the same rater. This works for any weights that
+were not chosen to make raters agree in the same ratings.
 
 \strong{Averages over raters.} The best weights are the same for any number of
 raters, so \code{n_raters} only applies the Spearman-Brown formula to the
@@ -209,6 +230,11 @@ predictionLimit(peerRatings, kind, between = "target", across = "rater")
 # Averages over three raters
 predictionLimit(peerRatings, kind, between = "target", across = "rater",
                 n_raters = 3)$R2
+
+# An index you have already chosen: the simple average of the five items
+d <- peerRatings
+d$index <- rowMeans(scale(d[kind]))
+predictionLimit(d, "index", between = "target", across = "rater")
 
 \donttest{
 # All 57 traits
