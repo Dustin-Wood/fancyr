@@ -1,5 +1,13 @@
 # fancyr 0.1.0
 
+## The limit for one outcome
+
+* New `predictionLimit()`: the highest R-squared to expect when one person's
+  ratings on a set of items predict a single outcome. `nFK()` limits the total
+  over all uncorrelated outcomes instead; `?predictionLimit` compares the two.
+  Given the ratings, the limit is cross-validated, and there can be hundreds of
+  items. It can be compared with the holdout validity from `lassoLoops()`.
+
 ## Peer ratings of personality traits
 
 * New dataset `peerRatings`: 952 ratings of 461 university students by 355

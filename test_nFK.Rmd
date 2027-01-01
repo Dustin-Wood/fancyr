@@ -176,7 +176,7 @@ The limit holds if the outcome is related to the later answers at least as stron
 
 - **It counts factors by how reliably they are measured, not how many there are.** Four unrelated items reflect four different things. If each has a reliability of .30, nFK is 4 &times; .30 = 1.2, not 4.
 - **It is a limit, not a forecast.** Outcomes reach it only if they depend on nothing but what the items measure dependably.
-- **It limits the total, not one outcome.** An nFK of 3 says little about a single outcome, whose R&sup2; can't exceed 1 anyway. For one item, the limit on the correlation is the square root of its reliability. For one outcome predicted from the whole set, the limit on R&sup2; is usually close to the largest value in `nFK()$r2`.
+- **It limits the total, not one outcome.** An nFK of 3 says little about a single outcome, whose R&sup2; can't exceed 1 anyway. For one item, the limit on the correlation is the square root of its reliability. How well the whole set could predict *one* outcome, when one person supplies all the answers, is a different question. `predictionLimit()` answers it, and `?predictionLimit` explains how the two differ.
 - **Correlated outcomes share what is predicted.** Count for each only the part not shared with those already counted.
 - **Each item is taken to come from a different rater or occasion.** When one person supplies all the answers at once, the total often stays close to nFK but can be somewhat higher, and the limit for a single outcome can be clearly lower.
 - **It can run high in small samples.** This happens with many items, few people and little agreement. A warning sign is agreement (the diagonal) that is small compared with its standard error, which `betweenR()` reports. Items that nobody agrees on still give an nFK above zero.
@@ -238,7 +238,7 @@ The [technical notes](nFK_technical.html) are the companion to this page:
 - [Near-collinear items](nFK_technical.html#near-collinear-matrices-12-and-13): when items that correlate .99 measure one thing, and when they measure six.
 - [The computation](nFK_technical.html#how-nfk-is-computed), step by step.
 
-`?nFK` has the full definition and assumptions.
+`?nFK` has the full definition and assumptions. For the limit on predicting a single outcome, see `?predictionLimit`.
 
 # References
 

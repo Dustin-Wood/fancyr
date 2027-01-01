@@ -116,8 +116,8 @@
 #'   \item \emph{It applies to the total.} One outcome can't have an \eqn{R^2}
 #'     above 1, so \code{nFK} = 3 says little about it. For one item, use
 #'     \eqn{\sqrt{r_{kk}}}{sqrt(r_kk)}. For one outcome predicted from all items,
-#'     the limit is the reliability of the most reliable composite of the
-#'     items, usually close to the largest value in \code{r2}.
+#'     use \code{\link{predictionLimit}}, which also allows for one person
+#'     supplying all the answers. Its help page compares the two functions.
 #'   \item \emph{Outcomes that correlate} share some of what is predicted. Count
 #'     for each only the part not shared with those already counted.
 #'   \item \emph{Each item is taken to come from a different rater or occasion.}
@@ -243,7 +243,8 @@
 #' Using retest-adjusted correlations as indicators of the semantic similarity
 #' of items. \emph{Journal of Personality and Social Psychology, 125}(2),
 #' 437--454. \doi{10.1037/pspp0000441}
-#' @seealso \code{\link{avgLagR}} and \code{\link{betweenR}} for the input
+#' @seealso \code{\link{predictionLimit}} for how well the items could predict
+#'   one outcome; \code{\link{avgLagR}} and \code{\link{betweenR}} for the input
 #'   matrix.
 #' @examples
 #' # Prediction over time: people described themselves twice, about a year apart

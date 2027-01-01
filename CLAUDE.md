@@ -39,6 +39,8 @@ All functions live in `R/` as individual files (one function per file, named to 
 
 **Between matrix (long-format ratings):** `betweenR()` (class `fancyBetween`; how one rater's rating of a target on x correlates with a different rater's rating of it on y, ICCs on the diagonal). Closed-form pair sums rather than lavaan/lme4, with a two-way jackknife over `between` and `across` units (engine: `betweenEst()`). `n_raters =` adds `$r_avg`, expected correlations between averages over separate panels of that many raters (`newPanelR()`). Checks: `dev/validate_between.R` (add `sim` for coverage).
 
+**Limit for one outcome:** `predictionLimit()` (class `predictionLimit`; highest R2 for a single outcome when one person answers all items: largest eigenvalue of S^-1 R). Ratings in: nested cross-validation over targets with a ridge penalty (`limitFromRatings()`, `learnWeights()`, and `pairCov()`, a fast complete-data version of `betweenEst()`). Correlations in: `bestComposite()`, no cross-validation. Checks: `dev/validate_predictionLimit.R` (modes `cv`, `large`).
+
 **Clustering & profiles:** `voiClusters()` / `voiClusters2()` (validity-relevant item clusters), `reflectedClusters()` / `reflectedRs()` (clusters with reflected items), `profileAnalysis()` (normative and distinctive profile correlations)
 
 **Dimensionality:** `nFK()` (number of orthogonal factors in a set — active development), `nPCX()` (number of independent PCA dimensions), `qrrSplithalf()` (split-half reliability)

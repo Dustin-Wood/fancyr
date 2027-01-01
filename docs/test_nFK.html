@@ -1978,8 +1978,10 @@ dependably.</li>
 <li><strong>It limits the total, not one outcome.</strong> An nFK of 3
 says little about a single outcome, whose R² can’t exceed 1 anyway. For
 one item, the limit on the correlation is the square root of its
-reliability. For one outcome predicted from the whole set, the limit on
-R² is usually close to the largest value in <code>nFK()$r2</code>.</li>
+reliability. How well the whole set could predict <em>one</em> outcome,
+when one person supplies all the answers, is a different question.
+<code>predictionLimit()</code> answers it, and
+<code>?predictionLimit</code> explains how the two differ.</li>
 <li><strong>Correlated outcomes share what is predicted.</strong> Count
 for each only the part not shared with those already counted.</li>
 <li><strong>Each item is taken to come from a different rater or
@@ -2213,7 +2215,9 @@ they measure six.</li>
 <li><a href="nFK_technical.html#how-nfk-is-computed">The
 computation</a>, step by step.</li>
 </ul>
-<p><code>?nFK</code> has the full definition and assumptions.</p>
+<p><code>?nFK</code> has the full definition and assumptions. For the
+limit on predicting a single outcome, see
+<code>?predictionLimit</code>.</p>
 </div>
 <div id="references" class="section level1">
 <h1>References</h1>
